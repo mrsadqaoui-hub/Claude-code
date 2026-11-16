@@ -1,0 +1,53 @@
+[
+  {
+    "slug": "01-space-facts",
+    "hook": "5 space facts that sound fake",
+    "sub": "but are 100% true",
+    "palette": [[20, 10, 60], [90, 20, 140], [10, 60, 140]],
+    "accent": [255, 210, 70],
+    "facts": [
+      {"emoji": "🪐", "text": "A day on Venus is longer than its whole year."},
+      {"emoji": "⭐", "text": "A teaspoon of neutron star would weigh about a billion tons."},
+      {"emoji": "🏖️", "text": "There are more stars in the universe than grains of sand on all of Earth's beaches."},
+      {"emoji": "👣", "text": "Footprints on the Moon can last millions of years. There's no wind to erase them."},
+      {"emoji": "☀️", "text": "The sunlight hitting you right now left the Sun about 8 minutes ago."}
+    ],
+    "cta": "Which one surprised you?",
+    "caption": "5 space facts that sound fake but are 100% real 🚀 Which one got you? 👇",
+    "hashtags": ["#space", "#funfacts", "#astronomy", "#didyouknow", "#science", "#universe", "#shorts", "#reels", "#fyp"]
+  },
+  {
+    "slug": "02-body-facts",
+    "hook": "Your body is weirder than you think",
+    "sub": "5 facts you didn't know",
+    "palette": [[90, 10, 40], [200, 40, 80], [240, 110, 60]],
+    "accent": [255, 240, 200],
+    "facts": [
+      {"emoji": "📏", "text": "You're about 1 cm taller in the morning than at night."},
+      {"emoji": "❤️", "text": "Your heart beats around 100,000 times every single day."},
+      {"emoji": "✨", "text": "Humans literally glow. The light is just 1,000x too weak for our eyes to see."},
+      {"emoji": "🔄", "text": "Your stomach replaces its inner lining every few days so it doesn't digest itself."},
+      {"emoji": "🌍", "text": "Laid end to end, your blood vessels could wrap around Earth twice."}
+    ],
+    "cta": "Send this to someone curious",
+    "caption": "Your body is way weirder than you think 🤯 Fact #3 is wild. Save this for later!",
+    "hashtags": ["#humanbody", "#funfacts", "#didyouknow", "#science", "#health", "#mindblown", "#shorts", "#reels", "#fyp"]
+  },
+  {
+    "slug": "03-animal-facts",
+    "hook": "Animal facts you won't believe",
+    "sub": "nature is unreal",
+    "palette": [[5, 50, 45], [10, 120, 90], [40, 160, 170]],
+    "accent": [255, 230, 90],
+    "facts": [
+      {"emoji": "🐙", "text": "Octopuses have three hearts and blue blood."},
+      {"emoji": "🦦", "text": "Sea otters hold hands while they sleep so they don't drift apart."},
+      {"emoji": "🦩", "text": "A group of flamingos is called a \"flamboyance\"."},
+      {"emoji": "🟫", "text": "Wombats make cube-shaped poop."},
+      {"emoji": "🦈", "text": "Sharks are older than trees. They've been around 400+ million years."}
+    ],
+    "cta": "Follow for more facts",
+    "caption": "Animal facts you won't believe 🐙🦦 Nature is unreal. Follow for daily facts!",
+    "hashtags": ["#animals", "#animalfacts", "#nature", "#funfacts", "#didyouknow", "#wildlife", "#shorts", "#reels", "#fyp"]
+  }
+]

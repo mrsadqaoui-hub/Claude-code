@@ -16,6 +16,8 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 W, H, FPS = 1080, 1920, 30
 HOOK_S, FACT_S, CTA_S = 3.0, 3.8, 3.0
+MYTH_S, MYTH_REVEAL = 5.6, 2.3     # myth shown, then struck through and fact revealed
+QUIZ_S, QUIZ_REVEAL = 6.5, 5.0     # question + options, 3-2-1 countdown, answer
 SR = 44100
 
 FONT_BLACK = "/usr/share/fonts/opentype/inter/Inter-Black.otf"
@@ -156,6 +158,16 @@ def pill(text, fnt, fg, bg):
     return img
 
 
+def option_pill(text, w, bg, fg):
+    fnt = font(FONT_BOLD, 58)
+    h = 120
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle((0, 0, w - 1, h - 1), radius=34, fill=bg)
+    d.text((44, h / 2), text, font=fnt, fill=fg, anchor="lm")
+    return img
+
+
 def build_scenes(item):
     accent = tuple(item["accent"])
     maxw = W - 2 * SAFE_X
@@ -164,8 +176,29 @@ def build_scenes(item):
         "title": text_block(item["hook"].upper(), 118, (255, 255, 255), maxw),
         "sub": pill(item["sub"], font(FONT_BOLD, 52), (20, 20, 20), accent + (255,)),
     }]
-    n = len(item["facts"])
-    for i, f in enumerate(item["facts"]):
+    for i, m in enumerate(item.get("myths", [])):
+        scenes.append({
+            "kind": "myth", "dur": MYTH_S, "reveal": MYTH_REVEAL,
+            "mtag": pill("MYTH", font(FONT_BLACK, 50), (255, 255, 255), (220, 50, 60, 255)),
+            "ftag": pill("FACT", font(FONT_BLACK, 50), (15, 40, 20), (90, 230, 120, 255)),
+            "myth": text_block(m["myth"], 72, (255, 255, 255), maxw, path=FONT_BOLD),
+            "fact": text_block(m["fact"], 72, (255, 255, 255), maxw, path=FONT_BOLD),
+        })
+    for i, q in enumerate(item.get("quiz", [])):
+        opts = []
+        for k, o in enumerate(q["options"]):
+            label = f"{'ABC'[k]}   {o}"
+            opts.append((option_pill(label, maxw, (255, 255, 255, 60), (255, 255, 255)),
+                         option_pill(label, maxw, (90, 230, 120, 255), (15, 40, 20))))
+        scenes.append({
+            "kind": "quiz", "dur": QUIZ_S, "reveal": QUIZ_REVEAL,
+            "num": pill(f"QUESTION {i + 1}/{len(item['quiz'])}", font(FONT_BLACK, 46), (20, 20, 20), accent + (255,)),
+            "q": text_block(q["question"], 84, (255, 255, 255), maxw),
+            "opts": opts, "answer": q["answer"],
+            "digits": [text_block(str(d), 120, accent, 200) for d in (3, 2, 1)],
+        })
+    n = len(item.get("facts", []))
+    for i, f in enumerate(item.get("facts", [])):
         scenes.append({
             "kind": "fact", "dur": FACT_S,
             "num": text_block(f"#{i + 1}", 150, accent, 400),
@@ -208,6 +241,52 @@ def draw_scene(base, sc, lt, accent):
             r = 13 if k == sc["idx"] else 9
             fill = accent + (255,) if k <= sc["idx"] else (255, 255, 255, 110)
             d.ellipse((x0 + k * gap - r, SAFE_BOTTOM - r, x0 + k * gap + r, SAFE_BOTTOM + r), fill=fill)
+    elif sc["kind"] == "myth":
+        rv = sc["reveal"]
+        mt = ease_out(lt / 0.35)
+        dim = 1 - 0.45 * ease_out((lt - rv) / 0.3)
+        paste_center(base, sc["mtag"], W / 2, 400, ease_back(lt / 0.35), mt * a_out)
+        my_y = 430 + 50 + sc["myth"].height / 2
+        paste_center(base, sc["myth"], W / 2, my_y + 80 * (1 - mt), 1, mt * dim * a_out)
+        if lt > rv:  # strike-through the myth, then reveal the fact
+            st = ease_out((lt - rv) / 0.25)
+            d = ImageDraw.Draw(base)
+            half = (W - 2 * SAFE_X) / 2 * st
+            lh = int(72 * 1.18)
+            nl = max(1, (sc["myth"].height - 40) // lh)
+            top = my_y - sc["myth"].height / 2 + 20
+            for li in range(nl):
+                ly = top + li * lh + lh * 0.5
+                d.line((W / 2 - half, ly, W / 2 + half, ly), fill=(230, 50, 60, int(255 * a_out)), width=8)
+            ft = ease_out((lt - rv - 0.2) / 0.4)
+            fy = my_y + sc["myth"].height / 2 + 110
+            paste_center(base, sc["ftag"], W / 2, fy, ease_back((lt - rv - 0.2) / 0.35), ft * a_out)
+            paste_center(base, sc["fact"], W / 2, fy + 50 + sc["fact"].height / 2 + 80 * (1 - ft), 1, ft * a_out)
+    elif sc["kind"] == "quiz":
+        rv = sc["reveal"]
+        paste_center(base, sc["num"], W / 2, 330, ease_back(lt / 0.35), min(1, lt / 0.2) * a_out)
+        qt = ease_out((lt - 0.1) / 0.4)
+        qy = 400 + sc["q"].height / 2
+        paste_center(base, sc["q"], W / 2, qy + 60 * (1 - qt), 1, qt * a_out)
+        y0 = max(qy + sc["q"].height / 2 + 120, 860)
+        for k, (normal, right) in enumerate(sc["opts"]):
+            ot = ease_out((lt - 0.5 - k * 0.15) / 0.35)
+            x = W / 2 + 300 * (1 - ot)
+            if lt < rv:
+                paste_center(base, normal, x, y0 + k * 150, 1, ot * a_out)
+            elif k == sc["answer"]:
+                paste_center(base, right, x, y0 + k * 150, 1 + 0.06 * math.sin(min(1, (lt - rv) / 0.3) * math.pi), a_out)
+            else:
+                paste_center(base, normal, x, y0 + k * 150, 1, 0.35 * a_out)
+        cd_start = rv - 3.0
+        if cd_start <= lt < rv:  # 3-2-1 countdown with a draining ring
+            k = int(lt - cd_start)
+            frac = (lt - cd_start) - k
+            cy = y0 + 3 * 150 + 40
+            d = ImageDraw.Draw(base)
+            d.arc((W / 2 - 85, cy - 85, W / 2 + 85, cy + 85), -90, -90 + 360 * (1 - (lt - cd_start) / 3),
+                  fill=accent + (255,), width=12)
+            paste_center(base, sc["digits"][k], W / 2, cy, 1.25 - 0.25 * ease_out(frac / 0.3), 1)
     else:
         s = ease_back(lt / 0.45)
         paste_center(base, sc["title"], W / 2, 700, 0.7 + 0.3 * s, min(1, lt / 0.2))
@@ -299,7 +378,8 @@ def render(item, outdir, seed):
         acc += s["dur"]
 
     wav = os.path.join(outdir, f".{item['slug']}.wav")
-    make_audio(wav, total, starts, seed)
+    cuts = starts + [st + sc["reveal"] for st, sc in zip(starts, scenes) if "reveal" in sc]
+    make_audio(wav, total, cuts, seed)
     mp4 = os.path.join(outdir, f"{item['slug']}.mp4")
     ff = subprocess.Popen([
         "ffmpeg", "-y", "-loglevel", "error",

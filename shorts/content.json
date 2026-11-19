@@ -3,51 +3,425 @@
     "slug": "01-space-facts",
     "hook": "5 space facts that sound fake",
     "sub": "but are 100% true",
-    "palette": [[20, 10, 60], [90, 20, 140], [10, 60, 140]],
-    "accent": [255, 210, 70],
+    "palette": [
+      [
+        20,
+        10,
+        60
+      ],
+      [
+        90,
+        20,
+        140
+      ],
+      [
+        10,
+        60,
+        140
+      ]
+    ],
+    "accent": [
+      255,
+      210,
+      70
+    ],
     "facts": [
-      {"emoji": "🪐", "text": "A day on Venus is longer than its whole year."},
-      {"emoji": "⭐", "text": "A teaspoon of neutron star would weigh about a billion tons."},
-      {"emoji": "🏖️", "text": "There are more stars in the universe than grains of sand on all of Earth's beaches."},
-      {"emoji": "👣", "text": "Footprints on the Moon can last millions of years. There's no wind to erase them."},
-      {"emoji": "☀️", "text": "The sunlight hitting you right now left the Sun about 8 minutes ago."}
+      {
+        "emoji": "🪐",
+        "text": "A day on Venus is longer than its whole year."
+      },
+      {
+        "emoji": "⭐",
+        "text": "A teaspoon of neutron star would weigh about a billion tons."
+      },
+      {
+        "emoji": "🏖️",
+        "text": "There are more stars in the universe than grains of sand on all of Earth's beaches."
+      },
+      {
+        "emoji": "👣",
+        "text": "Footprints on the Moon can last millions of years. There's no wind to erase them."
+      },
+      {
+        "emoji": "☀️",
+        "text": "The sunlight hitting you right now left the Sun about 8 minutes ago."
+      }
     ],
     "cta": "Which one surprised you?",
     "caption": "5 space facts that sound fake but are 100% real 🚀 Which one got you? 👇",
-    "hashtags": ["#space", "#funfacts", "#astronomy", "#didyouknow", "#science", "#universe", "#shorts", "#reels", "#fyp"]
+    "hashtags": [
+      "#space",
+      "#funfacts",
+      "#astronomy",
+      "#didyouknow",
+      "#science",
+      "#universe",
+      "#shorts",
+      "#reels",
+      "#fyp"
+    ]
   },
   {
     "slug": "02-body-facts",
     "hook": "Your body is weirder than you think",
     "sub": "5 facts you didn't know",
-    "palette": [[90, 10, 40], [200, 40, 80], [240, 110, 60]],
-    "accent": [255, 240, 200],
+    "palette": [
+      [
+        90,
+        10,
+        40
+      ],
+      [
+        200,
+        40,
+        80
+      ],
+      [
+        240,
+        110,
+        60
+      ]
+    ],
+    "accent": [
+      255,
+      240,
+      200
+    ],
     "facts": [
-      {"emoji": "📏", "text": "You're about 1 cm taller in the morning than at night."},
-      {"emoji": "❤️", "text": "Your heart beats around 100,000 times every single day."},
-      {"emoji": "✨", "text": "Humans literally glow. The light is just 1,000x too weak for our eyes to see."},
-      {"emoji": "🔄", "text": "Your stomach replaces its inner lining every few days so it doesn't digest itself."},
-      {"emoji": "🌍", "text": "Laid end to end, your blood vessels could wrap around Earth twice."}
+      {
+        "emoji": "📏",
+        "text": "You're about 1 cm taller in the morning than at night."
+      },
+      {
+        "emoji": "❤️",
+        "text": "Your heart beats around 100,000 times every single day."
+      },
+      {
+        "emoji": "✨",
+        "text": "Humans literally glow. The light is just 1,000x too weak for our eyes to see."
+      },
+      {
+        "emoji": "🔄",
+        "text": "Your stomach replaces its inner lining every few days so it doesn't digest itself."
+      },
+      {
+        "emoji": "🌍",
+        "text": "Laid end to end, your blood vessels could wrap around Earth twice."
+      }
     ],
     "cta": "Send this to someone curious",
     "caption": "Your body is way weirder than you think 🤯 Fact #3 is wild. Save this for later!",
-    "hashtags": ["#humanbody", "#funfacts", "#didyouknow", "#science", "#health", "#mindblown", "#shorts", "#reels", "#fyp"]
+    "hashtags": [
+      "#humanbody",
+      "#funfacts",
+      "#didyouknow",
+      "#science",
+      "#health",
+      "#mindblown",
+      "#shorts",
+      "#reels",
+      "#fyp"
+    ]
   },
   {
     "slug": "03-animal-facts",
     "hook": "Animal facts you won't believe",
     "sub": "nature is unreal",
-    "palette": [[5, 50, 45], [10, 120, 90], [40, 160, 170]],
-    "accent": [255, 230, 90],
+    "palette": [
+      [
+        5,
+        50,
+        45
+      ],
+      [
+        10,
+        120,
+        90
+      ],
+      [
+        40,
+        160,
+        170
+      ]
+    ],
+    "accent": [
+      255,
+      230,
+      90
+    ],
     "facts": [
-      {"emoji": "🐙", "text": "Octopuses have three hearts and blue blood."},
-      {"emoji": "🦦", "text": "Sea otters hold hands while they sleep so they don't drift apart."},
-      {"emoji": "🦩", "text": "A group of flamingos is called a \"flamboyance\"."},
-      {"emoji": "🟫", "text": "Wombats make cube-shaped poop."},
-      {"emoji": "🦈", "text": "Sharks are older than trees. They've been around 400+ million years."}
+      {
+        "emoji": "🐙",
+        "text": "Octopuses have three hearts and blue blood."
+      },
+      {
+        "emoji": "🦦",
+        "text": "Sea otters hold hands while they sleep so they don't drift apart."
+      },
+      {
+        "emoji": "🦩",
+        "text": "A group of flamingos is called a \"flamboyance\"."
+      },
+      {
+        "emoji": "🟫",
+        "text": "Wombats make cube-shaped poop."
+      },
+      {
+        "emoji": "🦈",
+        "text": "Sharks are older than trees. They've been around 400+ million years."
+      }
     ],
     "cta": "Follow for more facts",
     "caption": "Animal facts you won't believe 🐙🦦 Nature is unreal. Follow for daily facts!",
-    "hashtags": ["#animals", "#animalfacts", "#nature", "#funfacts", "#didyouknow", "#wildlife", "#shorts", "#reels", "#fyp"]
+    "hashtags": [
+      "#animals",
+      "#animalfacts",
+      "#nature",
+      "#funfacts",
+      "#didyouknow",
+      "#wildlife",
+      "#shorts",
+      "#reels",
+      "#fyp"
+    ]
+  },
+  {
+    "slug": "04-black-friday-myths",
+    "hook": "Black Friday myths you still believe",
+    "sub": "before you shop, watch this",
+    "palette": [
+      [
+        10,
+        10,
+        12
+      ],
+      [
+        40,
+        30,
+        20
+      ],
+      [
+        90,
+        60,
+        10
+      ]
+    ],
+    "accent": [
+      255,
+      200,
+      40
+    ],
+    "myths": [
+      {
+        "myth": "It's called Black Friday because stores finally go \"into the black\".",
+        "fact": "Philadelphia police coined it in the 1950s-60s for the chaos, crowds and traffic."
+      },
+      {
+        "myth": "Black Friday always has the lowest prices of the year.",
+        "fact": "Lots of items hit the same or lower prices in other sales. Check a price history first."
+      },
+      {
+        "myth": "A huge \"% off\" means it's a great deal.",
+        "fact": "Some \"original\" prices are inflated so the discount looks bigger. Compare the final price."
+      }
+    ],
+    "cta": "Save this before Black Friday",
+    "caption": "Black Friday myths you probably still believe 🛍️ Save this before you shop! Which one fooled you? 👇",
+    "hashtags": [
+      "#blackfriday",
+      "#blackfriday2026",
+      "#shoppingtips",
+      "#moneytips",
+      "#mythbusting",
+      "#didyouknow",
+      "#shorts",
+      "#reels",
+      "#fyp"
+    ]
+  },
+  {
+    "slug": "05-thanksgiving-quiz",
+    "hook": "Only 1 in 10 get all 3 right",
+    "sub": "Thanksgiving quiz 🦃",
+    "palette": [
+      [
+        60,
+        25,
+        5
+      ],
+      [
+        150,
+        70,
+        20
+      ],
+      [
+        200,
+        120,
+        40
+      ]
+    ],
+    "accent": [
+      255,
+      225,
+      120
+    ],
+    "quiz": [
+      {
+        "question": "Which president made Thanksgiving a yearly national holiday?",
+        "options": [
+          "George Washington",
+          "Abraham Lincoln",
+          "Thomas Jefferson"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "When was the first Macy's Thanksgiving Day Parade?",
+        "options": [
+          "1901",
+          "1924",
+          "1950"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "How fast can a wild turkey run?",
+        "options": [
+          "About 5 mph",
+          "About 25 mph",
+          "About 60 mph"
+        ],
+        "answer": 1
+      }
+    ],
+    "cta": "How many did you get?",
+    "caption": "Thanksgiving quiz 🦃 Only 1 in 10 get all 3 right. Comment your score! 👇",
+    "hashtags": [
+      "#thanksgiving",
+      "#thanksgiving2026",
+      "#quiz",
+      "#trivia",
+      "#funfacts",
+      "#didyouknow",
+      "#shorts",
+      "#reels",
+      "#fyp"
+    ]
+  },
+  {
+    "slug": "06-christmas-facts",
+    "hook": "It's time. Christmas facts you didn't know",
+    "sub": "the season is officially here",
+    "palette": [
+      [
+        80,
+        5,
+        15
+      ],
+      [
+        10,
+        70,
+        40
+      ],
+      [
+        160,
+        20,
+        30
+      ]
+    ],
+    "accent": [
+      255,
+      215,
+      120
+    ],
+    "facts": [
+      {
+        "emoji": "🚀",
+        "text": "\"Jingle Bells\" was the first song ever played in space, in 1965."
+      },
+      {
+        "emoji": "🦌",
+        "text": "Rudolph was invented in 1939 for a department store's free giveaway booklet."
+      },
+      {
+        "emoji": "🚫",
+        "text": "Christmas was once banned in England, and in Boston for over 20 years."
+      },
+      {
+        "emoji": "🎄",
+        "text": "Norway has gifted London its giant Trafalgar Square Christmas tree every year since 1947."
+      }
+    ],
+    "cta": "Tag someone who starts Christmas early",
+    "caption": "It's time 🎄 Christmas facts you didn't know. Tag the person who already has their tree up!",
+    "hashtags": [
+      "#christmas",
+      "#itstime",
+      "#christmasfacts",
+      "#holidayseason",
+      "#funfacts",
+      "#didyouknow",
+      "#shorts",
+      "#reels",
+      "#fyp"
+    ]
+  },
+  {
+    "slug": "07-gaming-facts",
+    "hook": "Gaming facts that sound fake",
+    "sub": "launch week special 🎮",
+    "palette": [
+      [
+        10,
+        5,
+        40
+      ],
+      [
+        60,
+        10,
+        120
+      ],
+      [
+        200,
+        20,
+        140
+      ]
+    ],
+    "accent": [
+      80,
+      255,
+      200
+    ],
+    "facts": [
+      {
+        "emoji": "⛏️",
+        "text": "Minecraft is the best-selling video game ever, with 300+ million copies sold."
+      },
+      {
+        "emoji": "🍄",
+        "text": "Mario's first name wasn't Mario. He was called \"Jumpman\"."
+      },
+      {
+        "emoji": "🟡",
+        "text": "Pac-Man was originally named \"Puck Man\" in Japan."
+      },
+      {
+        "emoji": "💥",
+        "text": "A Game Boy survived a bombing in the Gulf War and still worked."
+      }
+    ],
+    "cta": "What game are you playing this week?",
+    "caption": "Gaming facts that sound fake but are real 🎮 What are you playing this week? 👇",
+    "hashtags": [
+      "#gaming",
+      "#gamingfacts",
+      "#gamer",
+      "#minecraft",
+      "#nintendo",
+      "#retrogaming",
+      "#shorts",
+      "#reels",
+      "#fyp"
+    ]
   }
 ]

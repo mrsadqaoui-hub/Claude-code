@@ -20,20 +20,30 @@ from intro_extro import person  # noqa: E402
 W, H, FPS, SR = 1080, 1920, 30, 44100
 FLOOR = 1450
 HIP = FLOOR - 300
-# (start, caption, speed of the walk, phase key)
-BEATS = [
-    (0.0, "She thought a stranger was following her home…", 1.0, "hook"),
-    (3.0, "Every night, Mia walked home alone.", 1.0, "alone"),
-    (6.5, "Tonight, a man in a hood was right behind her.", 1.0, "man"),
-    (10.0, "She walked faster. So did he.", 1.8, "fast"),
-    (13.5, "She turned the corner and ran…", 3.0, "run"),
-    (17.0, "He ran too… and shouted her name.", 3.0, "shout"),
-    (20.5, "She spun around, ready to call the police…", 0.0, "stop"),
-    (24.0, "…but he was holding HER wallet. She'd dropped it 3 streets back.", 0.0, "reveal"),
-    (28.5, "He saw her name on the ID card and ran to give it back.", 0.0, "thanks"),
-    (32.0, "", 0.0, "end"),
+VO_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "story_followed")
+LINES = [
+    "She thought a stranger was following her home.",
+    "Every night, Mia walked home alone.",
+    "But tonight... a man in a hood was right behind her.",
+    "She walked faster. So did he.",
+    "She turned the corner, and ran.",
+    "He ran too. And then... he shouted her name.",
+    "She spun around, ready to call the police...",
+    "But he was holding her wallet. She'd dropped it three streets back.",
+    "He saw her name on the ID card, and ran all that way to give it back.",
+    "Not everyone behind you is a threat.",
 ]
-TOTAL = 35.4
+VO_DUR = [2.847, 2.926, 3.866, 2.586, 2.351, 4.206, 3.004, 4.049, 4.598, 2.586]
+SPEEDS = [("hook", 1.0), ("alone", 1.0), ("man", 1.0), ("fast", 1.8), ("run", 3.0), ("shout", 3.0),
+          ("stop", 0.0), ("reveal", 0.0), ("thanks", 0.0), ("end", 0.0)]
+GAP = [0.3, 0.3, 0.35, 0.3, 0.3, 1.0, 1.1, 0.5, 0.5, 2.6]   # long pauses for "MIA!!", before the twist, and the end card
+LEAD = 0.15
+# (start, caption, speed of the walk, phase key)
+BEATS, _t = [], 0.0
+for _k, (_key, _v) in enumerate(SPEEDS):
+    BEATS.append((_t, LINES[_k] if _key != "end" else "", _v, _key))
+    _t += LEAD + VO_DUR[_k] + GAP[_k]
+TOTAL = _t
 MIA = {"shirt": (150, 70, 160), "pants": (40, 40, 60), "hair": (60, 30, 20)}
 HOOD = {"shirt": (55, 58, 66), "pants": (30, 30, 36), "hair": (45, 48, 56)}
 
@@ -76,6 +86,23 @@ def street_tile(width=2400):
     for lx in range(200, width, 600):
         gd.polygon([(lx + 70, FLOOR - 610), (lx - 120, FLOOR), (lx + 260, FLOOR)], fill=(255, 220, 150, 60))
     img.alpha_composite(glow.filter(ImageFilter.GaussianBlur(25)))
+    return img
+
+
+def far_tile(width=2000):
+    img = Image.new("RGBA", (width, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    rng = np.random.default_rng(21)
+    x = 0
+    while x < width:
+        bw = int(rng.uniform(150, 260))
+        bh = int(rng.uniform(850, 1150))
+        d.rectangle((x, FLOOR - bh, x + bw - 6, FLOOR), fill=(16, 18, 36, 255))
+        for wy in range(FLOOR - bh + 40, FLOOR - 200, 70):
+            for wx in range(x + 20, x + bw - 40, 55):
+                if rng.random() < 0.18:
+                    d.rectangle((wx, wy, wx + 24, wy + 34), fill=(170, 150, 110, 255))
+        x += bw
     return img
 
 
@@ -162,7 +189,7 @@ def render_audio(path):
         BEATS[6][0] + 0.05)
     # "MIA!" shout stinger
     x = tt(0.4)
-    put(np.sin(2 * np.pi * 330 * x) * np.exp(-x * 6) * 0.2, BEATS[5][0] + 1.2)
+    put(np.sin(2 * np.pi * 330 * x) * np.exp(-x * 6) * 0.2, BEATS[5][0] + LEAD + VO_DUR[5] + 0.1)
     # warm reveal: C major pad + gentle plucks
     chords = [(48, 52, 55, 60, 64), (53, 57, 60, 65, 69), (43, 47, 50, 55, 59), (48, 52, 55, 60, 67)]
     dur = (TOTAL - reveal) / 4
@@ -176,8 +203,19 @@ def render_audio(path):
             px = tt(0.8)
             put(np.sin(2 * np.pi * 440 * 2 ** ((m - 69) / 12) * px) * np.exp(-px * 5) * 0.12,
                 reveal + k * dur + q * dur / 4)
+    voice = np.zeros(n)
+    for k, (st, _, _, _) in enumerate(BEATS):
+        raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", os.path.join(VO_DIR, f"line{k}.mp3"),
+                              "-f", "s16le", "-ac", "1", "-ar", str(SR), "-"], capture_output=True, check=True).stdout
+        v = np.frombuffer(raw, np.int16).astype(np.float64) / 32768
+        s = int((st + LEAD) * SR)
+        e = min(n, s + len(v))
+        voice[s:e] += v[:e - s]
+    env = np.convolve(np.abs(voice), np.ones(4410) / 4410, "same")
+    env = np.clip(env / (env.max() + 1e-9) * 3, 0, 1)
+    mix = np.tanh(mix * 1.3) * 0.75 * (1 - 0.55 * env) + voice * 1.15
     fade = np.clip((TOTAL - t) / 1.2, 0, 1)
-    mix = np.tanh(mix * 1.3) * 0.9 * fade
+    mix = np.clip(mix, -1, 1) * fade
     with wave.open(path, "wb") as w:
         w.setnchannels(1)
         w.setsampwidth(2)
@@ -193,7 +231,15 @@ def main():
     render_audio(wav)
     bg_sky = sky()
     tile = street_tile()
-    caps = [text_block(b[1], 74, (255, 255, 255), W - 140, stroke=4) if b[1] else None for b in BEATS]
+    far = far_tile()
+    cap_cache = {}
+
+    def caption(i, k):
+        if (i, k) not in cap_cache:
+            words = BEATS[i][1].split()
+            cap_cache[(i, k)] = text_block(" ".join(words[:k]), 78, (255, 255, 255), W - 140, stroke=5)
+        return cap_cache[(i, k)]
+    zoom, cam_x, cam_y = 1.0, W / 2, 1000.0
     shout = pill("MIA!!", font(FONT_BLACK, 70), (20, 20, 20), (255, 255, 255, 250))
     end1 = text_block("Not everyone behind you is a threat.", 84, (255, 230, 150), W - 140, stroke=4)
     end2 = pill("Follow for more stories", font(FONT_BLACK, 54), (20, 20, 20), (255, 220, 90, 255))
@@ -218,6 +264,8 @@ def main():
         scroll += v * 260 / FPS
         ph += v * 2 * math.pi * 0.95 / FPS
         frame = bg_sky.copy()
+        foff = int(scroll * 0.4) % far.width
+        frame.alpha_composite(far.crop((foff, 0, foff + W, H)) if foff + W <= far.width else _wrap(far, foff))
         off = int(scroll) % tile.width
         frame.alpha_composite(tile.crop((off, 0, off + W, H)) if off + W <= tile.width else
                               _wrap(tile, off))
@@ -234,23 +282,33 @@ def main():
         elif key in ("stop", "reveal", "thanks", "end"):
             man_x += (320 - man_x) * 0.08
         mia_x = 780
+        breathe = 3 * math.sin(t * 3) if v < 0.05 else 0
+        for sx in (mia_x, man_x):  # soft contact shadows
+            d.ellipse((sx - 120, FLOOR - 14, sx + 120, FLOOR + 16), fill=(0, 0, 0, 110))
 
         # Mia
         if v > 0.05:
             mood = "panic" if key in ("fast", "run", "shout") else ("meh" if key == "man" else "neutral")
             m = person(d, mia_x, HIP - abs(math.sin(ph)) * 8 * v, walk_pose(ph, amp, lean), MIA, mood, t=t)
+            if key in ("fast", "run", "shout"):  # sweat drop
+                sx_, sy_ = m["head"]
+                dr = (t * 1.6) % 1
+                d.polygon([(sx_ + 62, sy_ - 50 + dr * 40), (sx_ + 50, sy_ - 22 + dr * 40), (sx_ + 74, sy_ - 22 + dr * 40)],
+                          fill=(150, 210, 255, int(255 * (1 - dr))))
         else:
             if key == "stop":
                 pose = dict(STAND, aR=(150, 160), aL=(-40, -10))
-                m = person(d, mia_x, HIP, pose, MIA, "panic", t=t)
+                m = person(d, mia_x, HIP + breathe, pose, MIA, "panic", t=t)
                 hx, hy = m["hR"]
                 d.rounded_rectangle((hx - 18, hy - 60, hx + 18, hy + 10), radius=6, fill=(20, 20, 30, 255))
             else:
                 pose = dict(STAND, aL=(-150 + 110, -150 + 120), aR=(40, 120)) if key == "reveal" else \
                     dict(STAND, aL=(-60, -95), aR=(20, 10))
-                m = person(d, mia_x, HIP, pose, MIA, "happy" if key != "reveal" or lt > 1.0 else "neutral", t=t)
+                m = person(d, mia_x, HIP + breathe, pose, MIA, "happy" if key != "reveal" or lt > 1.0 else "neutral", t=t)
         hx, hy = m["head"]
-        d.ellipse((hx - 110, hy - 40, hx - 40, hy + 80), fill=MIA["hair"] + (255,))  # ponytail
+        sw = 14 * math.sin(ph * 2) * min(v, 1.5)
+        lift = 18 * min(v / 3, 1)
+        d.ellipse((hx - 112 - lift + sw * 0.3, hy - 40 - lift, hx - 42, hy + 80 - lift + sw), fill=MIA["hair"] + (255,))  # ponytail
 
         # the hooded man
         if man_x > -200:
@@ -261,7 +319,7 @@ def main():
                 k = min(1, lt / 0.4) if key == "stop" else 1
                 pose = dict(STAND, aR=(lerp(12, 80, k), lerp(6, 95, k))) if key in ("stop", "reveal") else \
                     dict(STAND, aR=(70, 100), aL=(-12, -6))
-                mm = person(d, man_x, HIP, pose, HOOD, "happy" if key in ("reveal", "thanks", "end") else "neutral", t=t)
+                mm = person(d, man_x, HIP + breathe * 0.8, pose, HOOD, "happy" if key in ("reveal", "thanks", "end") else "neutral", t=t)
                 if key in ("stop", "reveal", "thanks"):
                     wx, wy = mm["hR"]
                     d.rounded_rectangle((wx - 10, wy - 30, wx + 60, wy + 15), radius=8, fill=(120, 70, 35, 255))
@@ -280,16 +338,42 @@ def main():
             frame.alpha_composite(warm)
         else:
             frame.alpha_composite(dark)
-        if key == "shout" and lt > 1.2:
-            paste_center(frame, shout, man_x + 40, HIP - 470, ease_back((lt - 1.2) / 0.3), 1)
+        mia_t = LEAD + VO_DUR[5] + 0.05
+        if key == "shout" and lt > mia_t:
+            paste_center(frame, shout, man_x + 60, HIP - 380, ease_back((lt - mia_t) / 0.3), 1)
+        # camera: push in when he appears, punch in on her spin, pull back on the reveal
+        tz, tx, ty, rate = 1.0, W / 2, 1000.0, 0.03
+        if key == "man":
+            tz, tx, ty = 1.0 + 0.07 * min(1, lt / 3.5), W / 2, 1060
+        elif key in ("fast", "run", "shout"):
+            tz, tx, ty = 1.07, W / 2 + 10 * math.sin(t * 7) * (v / 3), 1060 + 8 * math.sin(t * 11) * (v / 3)
+            rate = 0.08
+        elif key == "stop":
+            tz, tx, ty, rate = 1.2, mia_x - 60, 980, 0.25
+        elif key == "reveal":
+            tz, tx, ty, rate = 1.06, 560, 1010, 0.06
+        elif key in ("thanks", "end"):
+            tz, tx, ty = 1.0, W / 2, 1000
+        zoom += (tz - zoom) * rate
+        cam_x += (tx - cam_x) * rate
+        cam_y += (ty - cam_y) * rate
+        if zoom > 1.002:
+            cw, ch = W / zoom, H / zoom
+            x0 = min(max(cam_x - cw / 2, 0), W - cw)
+            y0 = min(max(cam_y - ch / 2, 0), H - ch)
+            frame = frame.resize((W, H), Image.BILINEAR, box=(x0, y0, x0 + cw, y0 + ch))
         if key == "stop":
             shake = int(10 * math.exp(-lt * 6) * math.sin(lt * 60))
             frame = Image.fromarray(np.roll(np.asarray(frame), shake, axis=1))
-        if caps[i] is not None:
-            paste_center(frame, caps[i], W / 2 + 0 * lt, 520, 1, min(1, lt / 0.25))
+        if BEATS[i][1]:
+            nw = len(BEATS[i][1].split())
+            k = min(nw, max(1, int((lt - LEAD) / VO_DUR[i] * nw * 1.08) + 1)) if lt > LEAD else 0
+            if k:
+                paste_center(frame, caption(i, k), W / 2, 460, 1, 1)
         if key == "end":
             paste_center(frame, end1, W / 2, 520, 0.8 + 0.2 * ease_back(lt / 0.5), min(1, lt / 0.3))
-            paste_center(frame, end2, W / 2, 520 + end1.height / 2 + 70, ease_back((lt - 0.5) / 0.4), 1)
+            et = lt - LEAD - VO_DUR[9]
+            paste_center(frame, end2, W / 2, 520 + end1.height / 2 + 70, ease_back(et / 0.4), 1 if et > 0 else 0)
         dd = ImageDraw.Draw(frame)
         dd.rounded_rectangle((60, 120, W - 60, 132), radius=6, fill=(255, 255, 255, 80))
         dd.rounded_rectangle((60, 120, 60 + (W - 120) * t / TOTAL, 132), radius=6, fill=(255, 220, 90, 255))

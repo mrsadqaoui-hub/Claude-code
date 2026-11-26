@@ -1,0 +1,106 @@
+[
+  {
+    "slug": "13-ocean-facts",
+    "hook": "Ocean facts that sound fake",
+    "sub": "#3 is terrifying",
+    "palette": [[5, 20, 60], [10, 70, 130], [20, 140, 170]],
+    "accent": [120, 240, 255],
+    "facts": [
+      {"emoji": "🌊", "text": "More than 80% of the ocean has never been explored by humans."},
+      {"emoji": "🫁", "text": "The ocean makes at least half of the oxygen you breathe."},
+      {"emoji": "🏔️", "text": "The Mariana Trench is deeper than Mount Everest is tall."},
+      {"emoji": "🐋", "text": "A blue whale's heart is about the size of a bumper car."},
+      {"emoji": "🏞️", "text": "There are lakes and rivers at the bottom of the ocean."}
+    ],
+    "cta": "Would you go to the deep sea?",
+    "caption": "Ocean facts that sound fake but are 100% real 🌊 Would you dive to the bottom? 👇",
+    "hashtags": ["#ocean", "#oceanfacts", "#deepsea", "#funfacts", "#didyouknow", "#science", "#shorts"]
+  },
+  {
+    "slug": "14-earth-facts",
+    "hook": "Earth facts you didn't know",
+    "sub": "our planet is wild",
+    "palette": [[10, 30, 20], [20, 90, 60], [40, 120, 160]],
+    "accent": [255, 220, 90],
+    "facts": [
+      {"emoji": "🌍", "text": "Earth isn't perfectly round. It bulges out at the equator."},
+      {"emoji": "🔥", "text": "Earth's core is about as hot as the surface of the Sun."},
+      {"emoji": "⏰", "text": "1.4 billion years ago, a day on Earth was only about 19 hours long."},
+      {"emoji": "🏔️", "text": "Mount Everest is still growing by a few millimetres every year."},
+      {"emoji": "🪐", "text": "Earth is the only planet not named after a god."}
+    ],
+    "cta": "Which one blew your mind?",
+    "caption": "Earth facts you didn't know 🌍 Which one blew your mind? 👇",
+    "hashtags": ["#earth", "#earthfacts", "#planetearth", "#funfacts", "#didyouknow", "#science", "#shorts"]
+  },
+  {
+    "slug": "15-country-facts",
+    "hook": "Country facts you won't believe",
+    "sub": "geography is weird",
+    "palette": [[50, 15, 60], [130, 40, 120], [230, 110, 80]],
+    "accent": [255, 230, 120],
+    "facts": [
+      {"emoji": "🇫🇷", "text": "France has 12 time zones, more than any other country."},
+      {"emoji": "🇷🇺", "text": "Russia is bigger than the whole surface of Pluto."},
+      {"emoji": "🇦🇺", "text": "Australia is wider than the Moon."},
+      {"emoji": "🇯🇵", "text": "Japan is made up of more than 14,000 islands."},
+      {"emoji": "🇨🇦", "text": "Canada has more lakes than any other country on Earth."}
+    ],
+    "cta": "Which country should be next?",
+    "caption": "Country facts you won't believe 🌎 Comment your country for part 2! 👇",
+    "hashtags": ["#geography", "#countries", "#travel", "#travelfacts", "#funfacts", "#didyouknow", "#shorts"]
+  },
+  {
+    "slug": "16-history-myths",
+    "hook": "History myths you were taught",
+    "sub": "school lied to you",
+    "palette": [[30, 20, 10], [80, 55, 25], [150, 110, 50]],
+    "accent": [255, 210, 120],
+    "myths": [
+      {"myth": "Napoleon was extremely short.",
+       "fact": "He was about 5'7\", around average height for a Frenchman of his time."},
+      {"myth": "Vikings wore horned helmets.",
+       "fact": "There's no evidence they did. The horns came from 1800s costume designs."},
+      {"myth": "You can see the Great Wall of China from space.",
+       "fact": "Astronauts say it's basically impossible to spot with the naked eye."}
+    ],
+    "cta": "Which one did you believe?",
+    "caption": "History myths you were taught in school 📜 Which one did you believe? 👇",
+    "hashtags": ["#history", "#historyfacts", "#mythbusting", "#didyouknow", "#funfacts", "#shorts"]
+  },
+  {
+    "slug": "17-science-quiz",
+    "hook": "Science quiz: can you get all 3?",
+    "sub": "no googling allowed",
+    "palette": [[10, 10, 40], [40, 30, 110], [90, 60, 170]],
+    "accent": [140, 255, 200],
+    "quiz": [
+      {"question": "What is the largest desert on Earth?",
+       "options": ["The Sahara", "Antarctica", "The Gobi"], "answer": 1},
+      {"question": "Which planet spins on its side?",
+       "options": ["Uranus", "Mars", "Jupiter"], "answer": 0},
+      {"question": "What is the hardest natural material?",
+       "options": ["Iron", "Gold", "Diamond"], "answer": 2}
+    ],
+    "cta": "How many did you get?",
+    "caption": "Science quiz 🧪 Can you get all 3 right? Comment your score! 👇",
+    "hashtags": ["#quiz", "#sciencequiz", "#trivia", "#science", "#funfacts", "#shorts"]
+  },
+  {
+    "slug": "18-food-facts",
+    "hook": "Food facts that sound fake",
+    "sub": "you've been lied to",
+    "palette": [[60, 20, 10], [170, 60, 30], [240, 150, 50]],
+    "accent": [255, 245, 200],
+    "facts": [
+      {"emoji": "🍌", "text": "Bananas are berries. Strawberries aren't."},
+      {"emoji": "🥜", "text": "Peanuts aren't nuts. They're legumes, like beans and peas."},
+      {"emoji": "🥕", "text": "Carrots used to be purple. Orange carrots came much later."},
+      {"emoji": "🍯", "text": "Honey can last for thousands of years without going bad."},
+      {"emoji": "🍅", "text": "In the 1830s, ketchup was sold as medicine."}
+    ],
+    "cta": "Which one shocked you?",
+    "caption": "Food facts that sound fake but are true 🍌 Which one shocked you? 👇",
+    "hashtags": ["#food", "#foodfacts", "#funfacts", "#didyouknow", "#mindblown", "#shorts"]
+  }
+]

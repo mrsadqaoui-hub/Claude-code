@@ -85,6 +85,29 @@ This combines the breakout channels (Patrick, Pat) with the fade channels (Tom, 
 
 **Other sessions.** The same rules apply to the **Asia (Tokyo 09:00)** and **London (08:00)** opens: 15-min OR, then a 105-min entry window, flat 150 min after the open. Each session has its own trade-count and loss-streak limits, but the **−2R daily stop is shared** across a trading day (18:00–18:00 New York). Index CFDs like USTEC are thin in Asia, so spread costs a bigger share of each trade. Check each session's backtest separately before trading it.
 
+### 2.6 Two tracks: indices and gold
+The setups (A, B, C) and risk rules are the same. What changes is *when* and *how big*:
+
+| | **Track 1: Nasdaq + S&P** (USTEC, US500) | **Track 2: Gold** (XAUUSD) |
+|---|---|---|
+| Main session | **NY 09:30** open (OR 09:30–09:45) | **COMEX 08:20 NY** open (OR 08:20–08:35, which contains the 08:30 data release) |
+| Second session | London 08:00 (optional, thinner for US indices) | **London 08:00**, a genuine gold session |
+| Avoid | Asia (thin, wide spread relative to range) | Asia; NY 09:30 while a COMEX trade is still open |
+| "Previous day" levels | NY cash session 09:30–16:00 high/low | Full 24h trading day (18:00–18:00 NY) high/low |
+| Typical stop | USTEC 10–25 pts, US500 2–6 pts | 1.5–5 $ (150–500 points on a 2-decimal quote) |
+| Best setup fit (channels) | ORB + 20 SMA (Patrick, Dee), sweeps at the open (FSP, Tom) | Liquidity sweeps of the Asia range at London open; zone-to-zone (Stock Sniper, Trade with Pat gold videos) |
+| Extra risk | CPI/FOMC days: no trades until 30 min after the release | Gold spikes on USD news (CPI, NFP, FOMC) and geopolitics, and spreads widen then. Halve size or skip. |
+| Correlation | USTEC and US500 move together, so count them as **one** position | Often moves opposite the USD; don't stack with index trades for "diversification" without checking |
+
+**One account, two tracks:** the −2R daily stop covers **both** tracks combined, not each one.
+
+Backtest each track separately:
+```
+python3 backtest/backtest.py USTEC_M1.csv  --instrument ustec
+python3 backtest/backtest.py US500_M1.csv  --instrument us500
+python3 backtest/backtest.py XAUUSD_M1.csv --instrument xauusd
+```
+
 ---
 
 ## 3. Risk rules (the part that actually decides the outcome)

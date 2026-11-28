@@ -39,6 +39,23 @@ SESSIONS = {
     "asia": ("Asia/Tokyo", time(9, 0)),
     "london": ("Europe/London", time(8, 0)),
     "ny": (NY, time(9, 30)),
+    "comex": (NY, time(8, 20)),   # COMEX gold pit open; 08:30 US data lands inside this OR
+}
+
+# Two tracks. Values are STARTING defaults: check point size and spread in MT5 (Specification)
+# and override with flags. Risk limits are in price units and filter out silly stop sizes.
+#   daily_ref = "rth": previous-day high/low from the 09:30-16:00 NY cash session (indices)
+#   daily_ref = "full": previous trading-day high/low, 18:00-18:00 NY (gold trades around the clock)
+PRESETS = {
+    "ustec":  dict(point=0.01, sessions="ny,london", min_risk=5.0, max_risk=60.0,
+                   sweep_buffer=2.0, daily_ref="rth"),
+    "us500":  dict(point=0.01, sessions="ny,london", min_risk=1.5, max_risk=15.0,
+                   sweep_buffer=0.5, daily_ref="rth"),
+    # gold: don't add "ny" to the sessions, it overlaps the comex session
+    "xauusd": dict(point=0.01, sessions="london,comex", min_risk=1.0, max_risk=12.0,
+                   sweep_buffer=0.3, daily_ref="full"),
+    "custom": dict(point=0.01, sessions="asia,london,ny", min_risk=0.0, max_risk=1e18,
+                   sweep_buffer=0.0, daily_ref="rth"),
 }
 
 
@@ -320,23 +337,33 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("csv", type=Path)
     ap.add_argument("--server-tz", default="UTC", help="MT5 server time zone (Exness = UTC)")
-    ap.add_argument("--point", type=float, default=0.01, help="symbol point size (Specification > Digits)")
+    ap.add_argument("--instrument", default="custom", choices=sorted(PRESETS),
+                    help="preset: ustec / us500 (index track) or xauusd (gold track)")
+    ap.add_argument("--point", type=float, default=None, help="symbol point size (Specification > Digits)")
     ap.add_argument("--spread", type=float, default=None, help="fixed spread in points (overrides CSV)")
     ap.add_argument("--tick", type=float, default=None, help="price increment for stop-entries (default = point)")
     ap.add_argument("--target-r", type=float, default=2.0)
     ap.add_argument("--no-partial", action="store_true", help="disable 50%% at 1R + breakeven")
     ap.add_argument("--setups", default="ABC")
-    ap.add_argument("--sessions", default="asia,london,ny", help="comma list of: asia, london, ny")
+    ap.add_argument("--sessions", default=None, help="comma list of: " + ", ".join(SESSIONS))
     ap.add_argument("--sweep-mult", type=float, default=2.0)
-    ap.add_argument("--min-risk", type=float, default=0.0, help="price units")
-    ap.add_argument("--max-risk", type=float, default=1e18, help="price units")
+    ap.add_argument("--min-risk", type=float, default=None, help="price units")
+    ap.add_argument("--max-risk", type=float, default=None, help="price units")
+    ap.add_argument("--sweep-buffer", type=float, default=None, help="C: stop distance beyond sweep extreme")
     ap.add_argument("--account", type=float, default=10000)
     ap.add_argument("--risk-pct", type=float, default=1.0)
     ap.add_argument("--out", type=Path, default=None, help="trades CSV output path")
     a = ap.parse_args()
+    preset = PRESETS[a.instrument]
+    for k in ("point", "sessions", "min_risk", "max_risk", "sweep_buffer"):
+        if getattr(a, k) is None:
+            setattr(a, k, preset[k])
+    print(f"Instrument preset: {a.instrument}  point={a.point}  sessions={a.sessions}  "
+          f"risk range={a.min_risk}-{a.max_risk}  daily levels={preset['daily_ref']}")
 
     p = Params(target_r=a.target_r, partial=not a.no_partial, setups=a.setups.upper(),
                sweep_speed_mult=a.sweep_mult, min_risk=a.min_risk, max_risk=a.max_risk,
+               sweep_stop_buffer=a.sweep_buffer,
                tick=a.tick if a.tick else a.point)
 
     df = load_mt5(a.csv, a.server_tz, a.point, a.spread)
@@ -366,11 +393,18 @@ def main():
                 opens.append((ts, name))
     opens.sort()
 
-    # previous New York cash-session high/low, per date
-    rth = df.between_time("09:30", "15:59")
-    rth_daily = rth.groupby(rth.index.normalize()).agg(high=("high", "max"), low=("low", "min"),
-                                                       n=("close", "size"))
-    rth_daily = rth_daily[rth_daily.n > 60]
+    # previous-day high/low: NY cash session (indices) or full 18:00-18:00 trading day (gold)
+    if preset["daily_ref"] == "rth":
+        rth = df.between_time("09:30", "15:59")
+        rth_daily = rth.groupby(rth.index.normalize()).agg(high=("high", "max"), low=("low", "min"),
+                                                           n=("close", "size"))
+        rth_daily = rth_daily[rth_daily.n > 60]
+        rth_daily.index = rth_daily.index + pd.Timedelta("16h")       # known after 16:00
+    else:
+        key = (df.index + pd.Timedelta("6h")).normalize()
+        rth_daily = df.groupby(key).agg(high=("high", "max"), low=("low", "min"), n=("close", "size"))
+        rth_daily = rth_daily[rth_daily.n > 300]
+        rth_daily.index = rth_daily.index + pd.Timedelta("18h")       # known at the 18:00 roll
 
     all_trades: list[Trade] = []
     day_r, cur_day = 0.0, None
@@ -378,7 +412,7 @@ def main():
         trading_day = (ts + pd.Timedelta("6h")).normalize()
         if trading_day != cur_day:
             cur_day, day_r = trading_day, 0.0
-        prior = rth_daily[rth_daily.index + pd.Timedelta("16h") <= ts]
+        prior = rth_daily[rth_daily.index <= ts]
         on = df[(df.index >= trading_day - pd.Timedelta("6h")) & (df.index < ts)]
         ctx = {
             "PDH": prior.high.iloc[-1] if len(prior) else None,

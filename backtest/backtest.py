@@ -6,6 +6,11 @@ Backtester for the three setups in day-scalping-playbook.md, on MT5 1-minute bar
   B  20 SMA "reason-why" candle  (5m close across SMA, stop-entry on break)
   C  Liquidity sweep reversal    (speed candle through a key level, closes back)
 
+Each session (Asia/Tokyo 09:00, London 08:00, New York 09:30, local times) gets its own
+15-minute opening range and a 105-minute entry window. The -2R daily stop is shared across
+sessions of one trading day (which starts 18:00 New York); trade-count and loss-streak limits
+reset each session.
+
 Usage:
   python3 backtest.py USTEC_M1.csv --account 10000 --risk-pct 1
   python3 backtest.py XAUUSD_M1.csv --point 0.01 --spread 25   # spread in points
@@ -28,6 +33,13 @@ import numpy as np
 import pandas as pd
 
 NY = "America/New_York"
+
+# Session opens in each market's local time, so daylight-saving shifts are handled automatically.
+SESSIONS = {
+    "asia": ("Asia/Tokyo", time(9, 0)),
+    "london": ("Europe/London", time(8, 0)),
+    "ny": (NY, time(9, 30)),
+}
 
 
 # ---------------------------------------------------------------- data loading
@@ -78,6 +90,7 @@ class Trade:
     r: float = np.nan
     partial_done: bool = False
     notes: str = ""
+    session: str = ""
 
     def __post_init__(self):
         self.risk = abs(self.entry - self.stop)
@@ -87,9 +100,9 @@ class Trade:
 class Params:
     target_r: float = 2.0
     partial: bool = True            # 50% off at 1R, stop to breakeven
-    start: time = time(9, 45)
-    last_entry: time = time(11, 30)
-    flat_by: time = time(12, 0)
+    or_minutes: int = 15            # opening range length
+    entry_window: int = 105         # minutes after OR end during which new entries are allowed
+    flat_after: int = 150           # minutes after session open when everything is closed
     max_trades: int = 4
     daily_stop_r: float = -2.0
     max_consec_losses: int = 3
@@ -135,20 +148,21 @@ def close_trade(tr: Trade, t, px):
 
 
 # ---------------------------------------------------------------- per-day engine
-def run_day(day_1m: pd.DataFrame, ctx: dict, five: pd.DataFrame, p: Params, atr1: pd.Series):
+def run_session(df: pd.DataFrame, open_ts: pd.Timestamp, ctx: dict, five: pd.DataFrame, p: Params,
+                atr1: pd.Series, day_r: float, session_name: str):
+    """Trade one session open. day_r carries the running R of the trading day (shared daily stop)."""
     trades: list[Trade] = []
-    rth = day_1m.between_time("09:30", "15:59")
-    if len(rth) < 60:
-        return trades
-    orng = day_1m.between_time("09:30", "09:44")
-    if len(orng) < 10:
-        return trades
+    or_end = open_ts + pd.Timedelta(minutes=p.or_minutes)
+    last_entry = or_end + pd.Timedelta(minutes=p.entry_window)
+    flat_ts = open_ts + pd.Timedelta(minutes=p.flat_after)
+    orng = df[(df.index >= open_ts) & (df.index < or_end)]
+    if len(orng) < 0.66 * p.or_minutes or day_r <= p.daily_stop_r:
+        return trades, day_r
     orh, orl = orng.high.max(), orng.low.min()
     levels = {"ORH": orh, "ORL": orl, **{k: v for k, v in ctx.items() if v is not None and not np.isnan(v)}}
     used_levels: set = set()
 
-    d = day_1m.index[0].normalize()
-    f5 = five[(five.index >= d + pd.Timedelta("9h30m")) & (five.index < d + pd.Timedelta("12h"))]
+    f5 = five[(five.index >= open_ts) & (five.index < flat_ts)]
 
     bias = 0
     bias_time = None
@@ -156,11 +170,11 @@ def run_day(day_1m: pd.DataFrame, ctx: dict, five: pd.DataFrame, p: Params, atr1
     a_done = False
     b_pending = None     # dict(side, trigger, stop, expires)
     c_losses = {1: 0, -1: 0}
-    day_r, consec, n_trades = 0.0, 0, 0
+    consec, n_trades = 0, 0
     open_tr: Trade | None = None
     prev = None
 
-    session = day_1m.between_time("09:45", p.flat_by.strftime("%H:%M"))
+    session = df[(df.index >= or_end) & (df.index <= flat_ts)]
     for t, bar in session.iterrows():
         spread = bar.spread
         # 1) manage open position
@@ -172,14 +186,14 @@ def run_day(day_1m: pd.DataFrame, ctx: dict, five: pd.DataFrame, p: Params, atr1
                     c_losses[open_tr.side] += 1
                 trades.append(open_tr)
                 open_tr = None
-            elif t.time() >= p.flat_by:
+            elif t >= flat_ts:
                 close_trade(open_tr, t, bar.close + (spread if open_tr.side < 0 else 0))
                 open_tr.notes = "time exit"
                 day_r += open_tr.r
                 trades.append(open_tr)
                 open_tr = None
         # 2) can we open a new one?
-        can_trade = (open_tr is None and t.time() < p.last_entry and n_trades < p.max_trades
+        can_trade = (open_tr is None and t < last_entry and n_trades < p.max_trades
                      and day_r > p.daily_stop_r and consec < p.max_consec_losses)
 
         # B pending stop-entry triggers intrabar
@@ -204,7 +218,7 @@ def run_day(day_1m: pd.DataFrame, ctx: dict, five: pd.DataFrame, p: Params, atr1
             k = bar_end - pd.Timedelta("5min")
             if k in f5.index:
                 c5 = f5.loc[k]
-                if bias == 0 and k >= d + pd.Timedelta("9h45m"):
+                if bias == 0 and k >= or_end:
                     if c5.close > orh: bias, bias_time = 1, k
                     elif c5.close < orl: bias, bias_time = -1, k
                 hist = f5[f5.index <= k]
@@ -227,7 +241,7 @@ def run_day(day_1m: pd.DataFrame, ctx: dict, five: pd.DataFrame, p: Params, atr1
                             b_pending = dict(side=-1, trigger=c5.low - p.tick, stop=c5.high,
                                              expires=bar_end + pd.Timedelta("10min"))
 
-        can_trade = (open_tr is None and t.time() < p.last_entry and n_trades < p.max_trades
+        can_trade = (open_tr is None and t < last_entry and n_trades < p.max_trades
                      and day_r > p.daily_stop_r and consec < p.max_consec_losses)
 
         # A: FVG retest + 1m engulfing
@@ -279,8 +293,11 @@ def run_day(day_1m: pd.DataFrame, ctx: dict, five: pd.DataFrame, p: Params, atr1
         last = session.iloc[-1]
         close_trade(open_tr, last.name, last.close)
         open_tr.notes = "data end"
+        day_r += open_tr.r
         trades.append(open_tr)
-    return trades
+    for x in trades:
+        x.session = session_name
+    return trades, day_r
 
 
 # ---------------------------------------------------------------- reporting
@@ -309,6 +326,7 @@ def main():
     ap.add_argument("--target-r", type=float, default=2.0)
     ap.add_argument("--no-partial", action="store_true", help="disable 50%% at 1R + breakeven")
     ap.add_argument("--setups", default="ABC")
+    ap.add_argument("--sessions", default="asia,london,ny", help="comma list of: asia, london, ny")
     ap.add_argument("--sweep-mult", type=float, default=2.0)
     ap.add_argument("--min-risk", type=float, default=0.0, help="price units")
     ap.add_argument("--max-risk", type=float, default=1e18, help="price units")
@@ -330,35 +348,64 @@ def main():
                           (df.low - df.close.shift()).abs()], axis=1).max(axis=1)
     atr1 = tr_range.rolling(20).mean().shift(1)  # ATR known before the bar
 
+    # --- build the session calendar, grouped into trading days (a trading day starts 18:00 New York)
+    wanted = [x.strip().lower() for x in a.sessions.split(",") if x.strip()]
+    for w in wanted:
+        if w not in SESSIONS:
+            sys.exit(f"Unknown session {w!r}; choose from {', '.join(SESSIONS)}")
+    first, last = df.index[0], df.index[-1]
+    opens = []
+    for name in wanted:
+        tz, t_open = SESSIONS[name]
+        for d in pd.date_range(first.tz_convert(tz).date() - pd.Timedelta("1D"),
+                               last.tz_convert(tz).date() + pd.Timedelta("1D"), freq="D"):
+            if d.weekday() >= 5:
+                continue
+            ts = pd.Timestamp.combine(d.date(), t_open).tz_localize(tz).tz_convert(NY)
+            if first <= ts and ts + pd.Timedelta(minutes=p.flat_after) <= last:
+                opens.append((ts, name))
+    opens.sort()
+
+    # previous New York cash-session high/low, per date
+    rth = df.between_time("09:30", "15:59")
+    rth_daily = rth.groupby(rth.index.normalize()).agg(high=("high", "max"), low=("low", "min"),
+                                                       n=("close", "size"))
+    rth_daily = rth_daily[rth_daily.n > 60]
+
     all_trades: list[Trade] = []
-    days = sorted(set(df.index.normalize()))
-    prev_rth = None
-    for d in days:
-        if d.weekday() >= 5:
-            continue
-        day = df[(df.index >= d) & (df.index < d + pd.Timedelta("1D"))]
-        overnight = df[(df.index >= d - pd.Timedelta("6h")) & (df.index < d + pd.Timedelta("9h30m"))]
+    day_r, cur_day = 0.0, None
+    for ts, name in opens:
+        trading_day = (ts + pd.Timedelta("6h")).normalize()
+        if trading_day != cur_day:
+            cur_day, day_r = trading_day, 0.0
+        prior = rth_daily[rth_daily.index + pd.Timedelta("16h") <= ts]
+        on = df[(df.index >= trading_day - pd.Timedelta("6h")) & (df.index < ts)]
         ctx = {
-            "PDH": prev_rth.high.max() if prev_rth is not None else None,
-            "PDL": prev_rth.low.min() if prev_rth is not None else None,
-            "ONH": overnight.high.max() if len(overnight) else None,
-            "ONL": overnight.low.min() if len(overnight) else None,
+            "PDH": prior.high.iloc[-1] if len(prior) else None,
+            "PDL": prior.low.iloc[-1] if len(prior) else None,
+            "ONH": on.high.max() if len(on) >= 30 else None,
+            "ONL": on.low.min() if len(on) >= 30 else None,
         }
-        all_trades += run_day(day, ctx, five, p, atr1)
-        rth = day.between_time("09:30", "15:59")
-        if len(rth) > 60:
-            prev_rth = rth
+        tr, day_r = run_session(df, ts, ctx, five, p, atr1, day_r, name)
+        for x in tr:
+            x.trading_day = trading_day.date()
+        all_trades += tr
 
     if not all_trades:
-        print("No trades generated. Check the time zone (--server-tz) and that the data covers 09:30-12:00 New York.")
+        print("No trades generated. Check the time zone (--server-tz) and that the data covers the session opens.")
         return
     t = pd.DataFrame([vars(x) for x in all_trades])
-    t["date"] = pd.to_datetime(t.entry_time).dt.date
+    t["date"] = t.trading_day
 
-    print(f"\nTrading days: {t.date.nunique()} with trades / {sum(1 for d in days if d.weekday() < 5)} weekdays")
+    n_days = len({(ts + pd.Timedelta("6h")).normalize() for ts, _ in opens})
+    print(f"\nSessions: {', '.join(wanted)}   trading days with trades: {t.date.nunique()} / {n_days}")
     rows = {"ALL": stats(t.r)}
     for s in "ABC":
         rows[f"Setup {s}"] = stats(t[t.setup == s].r)
+    for ses in wanted:
+        rows[f"{ses.upper()} session"] = stats(t[t.session == ses].r)
+        for s in "ABC":
+            rows[f"  {ses} / {s}"] = stats(t[(t.session == ses) & (t.setup == s)].r)
     if (t.setup == "C").any():
         c = t[t.setup == "C"]
         rows["C with bias"] = stats(c[c.with_bias].r)

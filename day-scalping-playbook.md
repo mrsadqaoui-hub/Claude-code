@@ -83,6 +83,8 @@ This combines the breakout channels (Patrick, Pat) with the fade channels (Tom, 
 - 11:30 – 14:00: no trading (lunch chop).
 - 15:00 – 16:00: optional, only with A-quality setups.
 
+**Other sessions.** The same rules apply to the **Asia (Tokyo 09:00)** and **London (08:00)** opens: 15-min OR, then a 105-min entry window, flat 150 min after the open. Each session has its own trade-count and loss-streak limits, but the **−2R daily stop is shared** across a trading day (18:00–18:00 New York). Index CFDs like USTEC are thin in Asia, so spread costs a bigger share of each trade. Check each session's backtest separately before trading it.
+
 ---
 
 ## 3. Risk rules (the part that actually decides the outcome)

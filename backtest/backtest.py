@@ -397,7 +397,7 @@ def main():
     if preset["daily_ref"] == "rth":
         rth = df.between_time("09:30", "15:59")
         rth_daily = rth.groupby(rth.index.normalize()).agg(high=("high", "max"), low=("low", "min"),
-                                                           n=("close", "size"))
+                                                           close=("close", "last"), n=("close", "size"))
         rth_daily = rth_daily[rth_daily.n > 60]
         rth_daily.index = rth_daily.index + pd.Timedelta("16h")       # known after 16:00
     else:
@@ -420,6 +420,9 @@ def main():
             "ONH": on.high.max() if len(on) >= 30 else None,
             "ONL": on.low.min() if len(on) >= 30 else None,
         }
+        # half-gap: midpoint of previous cash close and today's cash open (index track, NY session only)
+        if name == "ny" and preset["daily_ref"] == "rth" and len(prior) and ts in df.index:
+            ctx["HG"] = (prior.close.iloc[-1] + df.at[ts, "open"]) / 2
         tr, day_r = run_session(df, ts, ctx, five, p, atr1, day_r, name)
         for x in tr:
             x.trading_day = trading_day.date()

@@ -11,17 +11,17 @@
 | **Dennis Anthony White** (@deeanthonytrades) | NQ / MNQ, 5m | 20 SMA "reason-why candle": a candle closes across the 20 SMA → enter on break of that candle, stop at its other extreme. Trade only the first 2 hours. | Transcript | Medium – simple, honest about drawdown; sells Discord |
 | **Patrick Wieland** | NQ, ES, stocks | 15-minute Opening Range Breakout (ORB); no trades inside the range; size by stop distance; also 9/21 EMA, tick charts | Transcript | Medium – long track record, sells course |
 | **Trade with Pat** | Forex, gold, NQ | 9:30 15m ORB + filters: need *displacement*, retest of FVG/demand, engulfing candle, respect HTF S/R | Transcript | Low–Med – good filters, but "81 % win rate" claims unverified; sells robot/VIP |
-| **Day Trading with Matt** | Futures, options | Proprietary "Rocket Scooter" indicators, expected-volatility ranges, volume prediction | Titles only | Low – depends on paid indicators |
-| **Stock Sniper Trading** | Gold, US30, NAS100 | Candlestick patterns, S/R zone-to-zone, liquidity zones, Bookmap | Titles only | Low–Med – educational basics |
-| **StockTigerLive** | Futures, prop firm | Short clips: fakeouts → inversion FVG, 15m breakouts, Asia-session | Titles only | Low – small channel, outcome-focused clips |
-| **Ultimate Scalper (Reece Cadaval)** | NQ / ES | Proprietary AI / UniRenko signal indicator, signal-candle breakout | Titles only | Low – indicator sales |
-| **XAUUSD Julia** | Gold (MT4) | Sells a gold EA (robot); no discretionary strategy content | Titles only | **Avoid** – no verifiable results shown |
+| **Day Trading with Matt** | ES/SPY, NQ, stocks | Act **only at levels** where options hedging concentrates volume ("hedge pressure", monthly hedge pressure, **half-gap**). Nothing in between. The S&P leads the Nasdaq. | Transcript (platform tutorial) | Low–Med – the levels come from a paid platform, but the "only act at levels" and half-gap ideas are free to use |
+| **Stock Sniper Trading** | NAS100, gold, US30 (MT4) | Top-down (daily → 1h → 5m → 1m entry). Supply/demand zones. **Double-bottom false break + engulfing** at demand, RSI divergence as confluence. Scales in 3 orders, targets the prior higher-timeframe supply. | Transcript | Low–Med – sound structure; trades 10 lots per order, which is aggressive sizing |
+| **StockTigerLive** | NQ futures, prop firm | Pullbacks to **VWAP** with limit orders; scales up to ~11 contracts; stop to breakeven after the push | Transcript (live clip) | Low – no stated rules, mostly live commentary |
+| **Ultimate Scalper (Reece Cadaval)** | NQ / ES, 1m and 5m | Proprietary arrow signal, then enter on **break of the signal candle's high/low**; stop at his "backdoor" line; target **VWAP** or the next line; re-enters the same idea 2–3 times | Transcript | Low – the entry is just setup B with a paid arrow. Inflates results with "if you had 10 funded accounts…". |
+| **XAUUSD Julia** | Gold (MT4) | Sells a $249 gold EA: dual take-profit, ADX / chop / Bollinger filters, **built-in martingale option**. Needs **DLL imports + web requests to a license server**. | Transcript (install video) | **Avoid** – no performance record, martingale option, and the DLL + web-request setup is a security risk on a funded account |
 
 **What they agree on:**
 - NQ/MNQ is the main instrument.
 - The first 60–120 min after the 9:30 ET open has the best edge.
 - Lunch is chop, so they sit it out.
-- Price levels beat indicator soup.
+- Price levels beat indicator soup. Do nothing in the space between levels (Matt, Stock Sniper).
 - Stops are small and fixed.
 - They take quick partial profits.
 - Psychology and sizing matter more than the setup.
@@ -52,6 +52,13 @@ This combines the breakout channels (Patrick, Pat) with the fade channels (Tom, 
 | 5m candle **closes** beyond the level with a large body, small wicks, and ideally 3+ same-color candles or an FVG (**displacement**) | Real breakout | Setup A or B *with* the break |
 | Price **wicks** beyond the level on a fast "speed candle", then **closes back inside** | Liquidity sweep / fakeout | Setup C *against* the poke |
 | Slow grind through the level with overlapping candles | No information | Don't trade it |
+
+### 2.3b Extra filters from the last 5 channels
+- **Half-gap level** (Day Trading with Matt): the midpoint between the previous NY close and today's 09:30 open. Treat it as one more key level for setups C and A. Gaps often stall or reverse there.
+- **S&P leads the Nasdaq** (Matt): before an NQ/USTEC long, check that ES/US500 isn't making a lower low. If the two disagree, skip or halve size.
+- **VWAP as magnet and target** (StockTigerLive, Reece Cadaval): if VWAP sits between entry and the 2R target, take the first partial at VWAP instead of at 1R.
+- **Fresh hourly candles** (Stock Sniper): 10:00 and 10:30 NY bring new volatility. Don't enter in the last 1–2 minutes before them.
+- **Double-bottom false break** (Stock Sniper): the W-shaped version of setup C. Price makes a second low that pokes under the first, then an engulfing candle closes back above. RSI making a higher low while price makes a lower low is optional confluence.
 
 ### 2.4 Setups (only 3, all defined in advance)
 
@@ -130,6 +137,8 @@ python3 backtest/backtest.py XAUUSD_M1.csv --instrument xauusd
 
 ## 5. What to ignore
 - Robots/EAs and "AI" signal indicators sold by the channel (XAUUSD Julia, Ultimate Scalper, paid Rocket Scooter tools). None of them showed verifiable live results.
+- **Any EA that needs "Allow DLL imports" plus web requests to an unknown server.** That gives outside code control of your terminal and account. Julia Scalper requires both, and also ships a martingale mode (doubling down on losers), which is the classic way gold EAs blow accounts.
+- **P&L multiplied by accounts** ("if you had 10 funded accounts that's $5,000"). Copy-trading multiplies losses by the same factor.
 - Win-rate claims without published trade logs ("81 %", "+20,988 % ROI").
 - Prop-firm payout interviews. They're survivorship-biased marketing.
 

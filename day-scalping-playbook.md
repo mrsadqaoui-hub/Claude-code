@@ -108,12 +108,13 @@ The setups (A, B, C) and risk rules are the same. What changes is *when* and *ho
 
 **One account, two tracks:** the −2R daily stop covers **both** tracks combined, not each one.
 
-Backtest each track separately:
+Backtest each track separately, using M1 exports from XM MT5 (symbols US100Cash, US500Cash, GOLD):
 ```
-python3 backtest/backtest.py USTEC_M1.csv  --instrument ustec
-python3 backtest/backtest.py US500_M1.csv  --instrument us500
-python3 backtest/backtest.py XAUUSD_M1.csv --instrument xauusd
+python3 backtest/backtest.py US100Cash_M1.csv --instrument ustec
+python3 backtest/backtest.py US500Cash_M1.csv --instrument us500
+python3 backtest/backtest.py GOLD_M1.csv      --instrument xauusd
 ```
+The default server clock is XM's (GMT+2 / GMT+3, i.e. New York + 7h). For an Exness export, add `--server-tz UTC`. The script prints a clock check: if it says WRONG TIME ZONE, the sessions are misaligned and the results are meaningless.
 
 ---
 

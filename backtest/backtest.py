@@ -69,9 +69,15 @@ def load_mt5(path: Path, server_tz: str, point: float, spread_override: float | 
         ts = pd.to_datetime(df["DATETIME"], format="mixed")
     else:
         sys.exit(f"Unrecognized columns: {list(df.columns)}")
+    if server_tz.upper() in ("NY+7", "NYCLOSE"):
+        # "New York close" servers (XM, many others): GMT+2 winter / GMT+3 summer, switching on
+        # US daylight-saving dates, i.e. always New York time + 7 hours.
+        idx = (ts - pd.Timedelta("7h")).dt.tz_localize(NY, ambiguous="NaT", nonexistent="NaT")
+    else:
+        idx = ts.dt.tz_localize(server_tz).dt.tz_convert(NY)
     out = pd.DataFrame(
         {k.lower(): df[k].astype(float).to_numpy() for k in ["OPEN", "HIGH", "LOW", "CLOSE"]},
-        index=ts.dt.tz_localize(server_tz).dt.tz_convert(NY),
+        index=idx,
     )
     if spread_override is not None:
         out["spread"] = spread_override * point
@@ -79,8 +85,24 @@ def load_mt5(path: Path, server_tz: str, point: float, spread_override: float | 
         out["spread"] = df["SPREAD"].astype(float).to_numpy() * point
     else:
         out["spread"] = 0.0
+    out = out[out.index.notna()]
     out = out[~out.index.duplicated()].sort_index()
     return out
+
+
+def check_clock(df: pd.DataFrame, instrument: str):
+    """Warn if volatility does not jump at the expected open (a sign of a wrong --server-tz)."""
+    expected = {"ustec": "09:30", "us500": "09:30", "xauusd": "08:30"}.get(instrument)
+    if not expected:
+        return
+    rng = (df.high - df.low)
+    mins = df.index.hour * 60 + df.index.minute
+    t0 = int(expected[:2]) * 60 + int(expected[3:])
+    after = rng[(mins >= t0) & (mins < t0 + 15)].mean()
+    before = rng[(mins >= t0 - 15) & (mins < t0)].mean()
+    ratio = after / before if before else float("inf")
+    verdict = "OK" if ratio >= 1.4 else "WRONG TIME ZONE? check --server-tz"
+    print(f"Clock check: volatility jumps x{ratio:.1f} at {expected} New York time -> {verdict}")
 
 
 def resample(df: pd.DataFrame, rule: str) -> pd.DataFrame:
@@ -336,7 +358,8 @@ def stats(rs: pd.Series) -> dict:
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("csv", type=Path)
-    ap.add_argument("--server-tz", default="UTC", help="MT5 server time zone (Exness = UTC)")
+    ap.add_argument("--server-tz", default="NY+7",
+                    help="MT5 server clock: NY+7 for XM and other GMT+2/+3 servers (default), UTC for Exness")
     ap.add_argument("--instrument", default="custom", choices=sorted(PRESETS),
                     help="preset: ustec / us500 (index track) or xauusd (gold track)")
     ap.add_argument("--point", type=float, default=None, help="symbol point size (Specification > Digits)")
@@ -369,6 +392,7 @@ def main():
     df = load_mt5(a.csv, a.server_tz, a.point, a.spread)
     print(f"Loaded {len(df):,} bars  {df.index[0]} -> {df.index[-1]} (New York time)")
     print(f"Median spread: {df.spread.median():.4g} price units")
+    check_clock(df, a.instrument)
     five = resample(df, "5min")
     five["sma20"] = five.close.rolling(20).mean()
     tr_range = pd.concat([df.high - df.low, (df.high - df.close.shift()).abs(),

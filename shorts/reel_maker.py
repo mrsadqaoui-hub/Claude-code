@@ -1,0 +1,215 @@
+#!/usr/bin/env python3
+"""Edit free stock clips (Pexels, credited in the description) into vertical reels:
+best moments, slow push-in, flash cuts, hook + captions + CTA, generated soundtrack.
+
+Usage: python3 reel_maker.py [skate|camp|sky ...]   (default: all)
+"""
+import math
+import os
+import subprocess
+import sys
+import wave
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from generate import FONT_BLACK, FONT_BOLD, ease_back, ease_out, font, make_audio, paste_center, pill, text_block  # noqa: E402
+
+W, H, FPS, SR = 1080, 1920, 30, 44100
+HERE = os.path.dirname(os.path.abspath(__file__))
+BROLL = os.path.join(HERE, "assets", "broll")
+
+REELS = {
+    "skate": {
+        "out": "20-skate-journey",
+        "hook": "Every skater's journey",
+        "music": "hype",
+        "segments": [
+            ("skate/2.mp4", 2.0, 2.8, "Day 1: scared to even stand on it"),
+            ("skate/4.mp4", 1.0, 3.2, "Day 30: finally rolling"),
+            ("skate/3.mp4", 4.0, 3.6, "Day 200: first real trick"),
+            ("skate/1.mp4", 12.5, 4.4, "Day 365: golden hour sessions"),
+        ],
+        "cta": "What day are you on?",
+        "caption": "Every skater's journey 🛹 What day are you on? 👇",
+        "hashtags": ["#skateboarding", "#skate", "#skater", "#goldenhour", "#sk8", "#shorts"],
+        "credits": ["Ivan S", "Antoni Shkraba", "Themba Mtegha"],
+    },
+    "camp": {
+        "out": "21-camping-escape",
+        "hook": "POV: you finally escaped the city for the weekend",
+        "music": "chill",
+        "segments": [
+            ("camp/1.mp4", 3.0, 4.0, "No signal."),
+            ("camp/3.mp4", 2.0, 4.0, "Just friends and a fire."),
+            ("camp/4.mp4", 3.0, 4.0, "Dinner under the stars."),
+            ("camp/2.mp4", 5.0, 4.0, "Best sleep of your life."),
+        ],
+        "cta": "Would you camp here?",
+        "caption": "POV: you finally escaped the city 🏕️ Would you camp here? 👇",
+        "hashtags": ["#camping", "#campfire", "#outdoors", "#nature", "#cozy", "#shorts"],
+        "credits": ["cottonbro studio", "setengah lima sore", "shi wshi"],
+    },
+    "sky": {
+        "out": "22-would-you-skydive",
+        "hook": "Would you do this?",
+        "music": "epic",
+        "segments": [
+            ("sky/5.mp4", 10.0, 3.2, "4,000 metres up…"),
+            ("sky/5.mp4", 40.0, 3.4, "Then about 60 seconds of freefall at 200 km/h"),
+            ("sky/3.mp4", 0.0, 4.0, "Until the parachute opens around 1,500 m"),
+            ("sky/1.mp4", 26.0, 3.5, "…and you float down over the city"),
+            ("sky/4.mp4", 8.5, 4.4, "…and land like this."),
+        ],
+        "cta": "Would you jump? Yes or no",
+        "caption": "Would you skydive? 🪂 Yes or no 👇",
+        "hashtags": ["#skydiving", "#skydive", "#adrenaline", "#extremesports", "#bucketlist", "#shorts"],
+        "credits": ["Sarowar Hussain", "Djimmer Koster", "Andrius Stakionis", "Muhammed siyad"],
+    },
+}
+
+
+def read_frames(path, start, dur):
+    vf = f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS}"
+    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-ss", str(start), "-t", str(dur), "-i", path,
+                          "-vf", vf, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
+    n = len(raw) // (W * H * 3)
+    return [raw[k * W * H * 3:(k + 1) * W * H * 3] for k in range(n)]
+
+
+def soundtrack(path, dur, cuts, style):
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    rng = np.random.default_rng(9)
+    if style == "hype":
+        make_audio(path, dur, cuts, 3)
+        return
+    mix = np.zeros(n)
+
+    def hz(m):
+        return 440 * 2 ** ((m - 69) / 12)
+
+    def put(sig, at, g=1.0):
+        s = int(at * SR)
+        e = min(n, s + len(sig))
+        if 0 <= s < n:
+            mix[s:e] += sig[:e - s] * g
+
+    if style == "chill":  # lo-fi: jazzy pad, soft kick/snare, vinyl crackle, campfire pops
+        bpm = 78
+        beat = 60 / bpm
+        prog = [(53, 57, 60, 64), (52, 55, 59, 62), (50, 53, 57, 60), (48, 52, 55, 59)]
+        bar = 4 * beat
+        for b in range(int(dur / bar) + 1):
+            x = np.arange(int(bar * SR)) / SR
+            env = np.minimum(1, x / 0.4) * np.minimum(1, (bar - x) / 0.4)
+            pad = sum(np.sin(2 * np.pi * hz(m) * x) * (1 + 0.2 * np.sin(2 * np.pi * 0.5 * x)) for m in prog[b % 4])
+            put(pad * env, b * bar, 0.05)
+            for q in range(4):
+                kt = np.arange(int(0.25 * SR)) / SR
+                if q in (0, 2):
+                    put(np.sin(2 * np.pi * np.cumsum(50 + 80 * np.exp(-kt * 30)) / SR) * np.exp(-kt * 12), b * bar + q * beat, 0.35)
+                else:
+                    nz = rng.standard_normal(len(kt))
+                    put(np.convolve(nz, np.ones(6) / 6, "same") * np.exp(-kt * 18), b * bar + q * beat, 0.25)
+        mix += (rng.random(n) > 0.9993) * rng.uniform(-0.3, 0.3, n)               # vinyl crackle
+        pops = np.convolve((rng.random(n) > 0.9997) * rng.uniform(-1, 1, n), np.exp(-np.arange(200) / 30), "same")
+        mix += pops * 0.25                                                          # fire pops
+    else:  # epic: wind, deep drums, rising strings
+        nz = rng.standard_normal(n)
+        wind = np.convolve(nz, np.ones(40) / 40, "same") * (0.6 + 0.4 * np.sin(t * 0.9))
+        mix += wind * 1.5
+        for k in range(int(dur / 0.9)):
+            at = k * 0.9
+            x = np.arange(int(0.6 * SR)) / SR
+            g = 0.5 + 0.4 * (k % 2 == 0)
+            put(np.sin(2 * np.pi * np.cumsum(45 + 70 * np.exp(-x * 18)) / SR) * np.exp(-x * 6), at, g * 0.6)
+        prog = [(45, 52, 57, 64), (41, 48, 57, 60), (48, 55, 60, 64), (43, 50, 55, 62)]
+        seg = dur / 4
+        for j, ch in enumerate(prog):
+            x = np.arange(int((seg + 0.5) * SR)) / SR
+            env = np.minimum(1, x / 0.8) * np.minimum(1, (seg + 0.5 - x) / 0.5)
+            put(sum(np.sin(2 * np.pi * hz(m) * x) + 0.4 * np.sin(4 * np.pi * hz(m) * x) for m in ch) * env, j * seg, 0.03 + 0.01 * j)
+        for c in cuts:
+            x = np.arange(int(0.5 * SR)) / SR
+            put(np.convolve(rng.standard_normal(len(x)), np.ones(4) / 4, "same") * (x / 0.5) ** 2, c - 0.5, 0.35)  # whoosh
+    fade = np.minimum(1, np.minimum(t / 0.4, (dur - t) / 1.2))
+    mix = np.tanh(mix * 1.3) * 0.85 * fade
+    with wave.open(path, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(SR)
+        w.writeframes((mix * 32767).astype(np.int16).tobytes())
+
+
+def make(key):
+    cfg = REELS[key]
+    out = os.path.join(HERE, "output", cfg["out"] + ".mp4")
+    total = sum(s[2] for s in cfg["segments"])
+    cuts, acc = [], 0.0
+    for s in cfg["segments"]:
+        cuts.append(acc)
+        acc += s[2]
+    wav = out + ".wav"
+    soundtrack(wav, total, cuts, cfg["music"])
+
+    hook = text_block(cfg["hook"].upper(), 92, (255, 255, 255), W - 140, stroke=6)
+    caps = [text_block(s[3], 74, (255, 255, 255), W - 140, stroke=6) for s in cfg["segments"]]
+    cta = text_block(cfg["cta"], 96, (255, 230, 90), W - 140, stroke=6)
+    cta2 = pill("Follow for more", font(FONT_BLACK, 50), (20, 20, 20), (255, 230, 90, 255))
+    shade = Image.new("L", (W, H), 0)
+    sd = ImageDraw.Draw(shade)
+    for y in range(0, 900):
+        sd.line((0, y, W, y), fill=int(150 * (1 - y / 900) ** 1.5))
+    top_shade = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    top_shade.putalpha(shade)
+
+    ff = subprocess.Popen([
+        "ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
+        "-r", str(FPS), "-i", "-", "-i", wav, "-c:v", "libx264", "-preset", "medium", "-crf", "20",
+        "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart", out,
+    ], stdin=subprocess.PIPE)
+    t0 = 0.0
+    for si, (path, start, dur, _) in enumerate(cfg["segments"]):
+        frames = read_frames(os.path.join(BROLL, path), start, dur)
+        nf = int(round(dur * FPS))
+        for k in range(nf):
+            raw = frames[min(k, len(frames) - 1)]
+            img = Image.frombytes("RGB", (W, H), raw)
+            lt = k / FPS
+            t = t0 + lt
+            z = 1.0 + 0.07 * (lt / dur)  # slow push-in
+            cw, ch = W / z, H / z
+            img = img.resize((W, H), Image.BILINEAR, box=((W - cw) / 2, (H - ch) / 2, (W + cw) / 2, (H + ch) / 2)).convert("RGBA")
+            img.alpha_composite(top_shade)
+            if si and lt < 0.12:  # flash cut
+                img.alpha_composite(Image.new("RGBA", (W, H), (255, 255, 255, int(200 * (1 - lt / 0.12)))))
+            if t < 2.4:
+                paste_center(img, hook, W / 2, 330, 0.85 + 0.15 * ease_back(t / 0.4), min(1, t / 0.15))
+                if t > 1.0:
+                    paste_center(img, caps[si], W / 2, 330 + hook.height / 2 + 30 + caps[si].height / 2, 1, min(1, (t - 1.0) / 0.2))
+            elif t > total - 2.2:
+                et = t - (total - 2.2)
+                paste_center(img, cta, W / 2, 420, 0.8 + 0.2 * ease_back(et / 0.4), min(1, et / 0.2))
+                paste_center(img, cta2, W / 2, 420 + cta.height / 2 + 60, ease_back((et - 0.3) / 0.4), 1 if et > 0.3 else 0)
+            else:
+                pop = ease_back(min(1, lt / 0.3)) if lt < 0.3 else 1
+                paste_center(img, caps[si], W / 2, 400, 0.9 + 0.1 * pop, min(1, lt / 0.15) if si else 1)
+            d = ImageDraw.Draw(img)
+            d.rounded_rectangle((60, 120, W - 60, 132), radius=6, fill=(255, 255, 255, 90))
+            d.rounded_rectangle((60, 120, 60 + (W - 120) * t / total, 132), radius=6, fill=(255, 230, 90, 255))
+            ff.stdin.write(img.convert("RGB").tobytes())
+        t0 += dur
+    ff.stdin.close()
+    ff.wait()
+    os.remove(wav)
+    with open(os.path.join(HERE, "output", cfg["out"] + ".txt"), "w") as f:
+        f.write(cfg["caption"] + "\n\n" + " ".join(cfg["hashtags"]) + "\n\n"
+                "Footage: " + ", ".join(cfg["credits"]) + " via Pexels (pexels.com)\n")
+    print(f"✓ {out} ({total:.1f}s)")
+
+
+if __name__ == "__main__":
+    for key in (sys.argv[1:] or list(REELS)):
+        make(key)

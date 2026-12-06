@@ -297,6 +297,23 @@ REELS = {
         "hashtags": ["#parkour", "#freerunning", "#backflip", "#flip", "#sports", "#shorts"],
         "credits": ["Manish Jain", "Alejandro De Roa", "Ali Alcantara", "Habeeb Sujan"],
     },
+    "kart": {
+        "out": "39-pov-go-karting",
+        "hook": "POV: go-karting",
+        "music": "hype",
+        "segments": [
+            ("kart/4.mp4", 8.4, 3.0, "Helmet on."),
+            ("kart/4.mp4", 1.0, 2.6, "Foot down."),
+            ("kart/2.mp4", 12.0, 4.0, "Full send through the corners"),
+            ("kart/3.mp4", 5.0, 4.2, "Racing karts can top 100 km/h, centimetres off the ground"),
+            ("kart/5.mp4", 4.0, 3.8, "Almost every F1 champion started in karting"),
+            ("kart/2.mp4", 30.0, 3.6, "One more lap?"),
+        ],
+        "cta": "Would you race?",
+        "caption": "POV: go-karting 🏎️ Racing karts can top 100 km/h, centimetres off the ground! Would you race? 👇",
+        "hashtags": ["#karting", "#gokart", "#racing", "#f1", "#motorsport", "#shorts"],
+        "credits": ["Tima Miroshnichenko", "Joan Lahoz"],
+    },
 }
 
 

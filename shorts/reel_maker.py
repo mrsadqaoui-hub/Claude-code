@@ -314,6 +314,22 @@ REELS = {
         "hashtags": ["#karting", "#gokart", "#racing", "#f1", "#motorsport", "#shorts"],
         "credits": ["Tima Miroshnichenko", "Joan Lahoz"],
     },
+    "zip": {
+        "out": "41-dont-look-down",
+        "hook": "Don't look down",
+        "music": "epic",
+        "segments": [
+            ("zip/2.mp4", 2.0, 4.4, "POV: you look down..."),
+            ("zip/2.mp4", 10.0, 4.0, "...and there's nothing below your feet"),
+            ("zip/4.mp4", 0.3, 3.8, "The world's longest zipline is about 2.8 km (UAE)"),
+            ("bungee/3.mp4", 5.0, 3.6, "Or would you rather hang off a cliff?"),
+            ("zip/2.mp4", 18.0, 4.0, "Hold on tight..."),
+        ],
+        "cta": "Would you ride this?",
+        "caption": "Don't look down 😳 The world's longest zipline is about 2.8 km! Would you ride this? 👇",
+        "hashtags": ["#zipline", "#heights", "#adrenaline", "#adventure", "#pov", "#shorts"],
+        "credits": ["Kaan Bugra Goksin", "Dr Photographer", "Muhamad Arif Ikhwani"],
+    },
 }
 
 

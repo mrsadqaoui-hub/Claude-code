@@ -49,3 +49,33 @@ Formats that work for any sport: "Could you do this?", "Day 1 vs Day 365", "POV:
 - Never repost other people's clips (copyright strikes). Use stock footage, animation or the owner's own footage.
 - Max 3 YouTube uploads a day through vidIQ's free plan, at 12:00, 17:00 and 21:00 Morocco time (UTC).
 - Every caption ends with a question to get comments.
+
+## What the reference reels teach (from the 4 Instagram examples)
+| Reference | Why it works | Pattern to reuse |
+|---|---|---|
+| Canyon bungee with flips | Instant action, huge scenery, one smooth shot | **Action in the first second.** No title card; start mid-jump |
+| "Me: I wanna try… / Bro: try what? → everything." | Relatable meme setup, then nonstop variety | **Meme dialogue hook + fast montage** cut on the beat |
+| Real-life downhill karting | First-person immersion, chaos, crashes, nostalgia | **POV / first-person** shots make the viewer feel like they're doing it |
+| Wing walking: "mid-life crisis at 42" | Shock visual + funny caption, 9 s loop | **Funny caption that reframes the danger**, short enough to loop |
+| Cliffside zip-rail + night canyon swing | Vertigo, looking straight down, bucket-list place | **Fear of heights**: feet dangling over a drop |
+
+**Formula:** shocking visual at 0:00 → one funny or relatable line of text → fast cuts on the beat (under 25 s, or a 9 s loop) → a question or "tag someone" at the end.
+
+## New ideas built from these patterns (all can reuse footage we already have = free)
+| Idea | Pattern | Clips we already have |
+|---|---|---|
+| "POV: you said 'how hard can it be?'" | Funny caption + montage of hard sports | snowboard fall, parkour, climb, surf, box |
+| "My therapist: and what do you do to relax? / Me:" | Meme dialogue + extreme cuts | bungee, cliff, moto, sky |
+| "Things you should do before 30" | Bucket-list montage, numbered | sky, dive, para, hike, raft, camp |
+| "Rate this from 1 to 10 😳" | Short scary clip + comment bait | zip, bungee, cliff, climb |
+| "Me after watching one YouTube tutorial" | Funny caption over a pro doing it | parkour, skate kickflip, dunk |
+| "Pick one: A or B?" (2 sports side by side) | Choice = comments | surf vs snow, bungee vs sky, bike vs moto |
+| "POV: your friend convinced you to go first" | Relatable, vertigo | cliff edge, bungee top-down, zip POV |
+| "Mid-life crisis at 42" Part 2 / 3 | Series of the loop format | moto, surf, raft, climb |
+| "Mom said be home by 9pm" | Funny caption over a sunset adventure | cliff sunset jump, hike sunrise, para |
+| "This is my version of meditation" | Calm/extreme contrast | dive, para, camp, hike |
+| "Day 1 vs Day 365" series | Progress story | skate, snow, box, bball |
+| "Would you do this for $1,000?" | Money hook + comments | bungee, zip, cliff, sky |
+| "Sports that look easy but aren't" | Surprising list | tennis serve, climb, box, snow |
+| "How fast is this?" speed facts | Fact hook + numbers | tennis 250 km/h, cliff 85 km/h, kart 100 km/h |
+| "Rich people hobbies vs normal people hobbies" | Comparison meme | para/sky/dive vs skate/bball/hike |

@@ -158,6 +158,22 @@ REELS = {
         "hashtags": ["#hiking", "#sunrise", "#mountains", "#adventure", "#nature", "#shorts"],
         "credits": ["Nur Rochmah", "Zakhar Vozhdaienko", "Mikita Yo", "Hera Permata S"],
     },
+    "bungee": {
+        "out": "29-would-you-bungee",
+        "hook": "Would you jump?",
+        "music": "epic",
+        "segments": [
+            ("bungee/1.mp4", 12.0, 4.4, "POV: your friend just jumped"),
+            ("bungee/2.mp4", 10.0, 4.2, "The cord stretches... and snaps back"),
+            ("bungee/3.mp4", 5.0, 4.2, "The highest commercial bungee jump is 233 m (Macau Tower)"),
+            ("bungee/3.mp4", 14.0, 3.6, "Upside down. Heart pounding."),
+            ("bungee/4.mp4", 4.0, 4.2, "Or would you rather fly?"),
+        ],
+        "cta": "Bungee or paragliding?",
+        "caption": "Would you jump? 😱 The highest commercial bungee jump is 233 m. Bungee or paragliding? 👇",
+        "hashtags": ["#bungeejumping", "#bungee", "#paragliding", "#adrenaline", "#extremesports", "#shorts"],
+        "credits": ["lemapuche breton", "Muhamad Arif Ikhwani", "Turgut Gul"],
+    },
 }
 
 

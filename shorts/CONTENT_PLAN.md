@@ -25,11 +25,19 @@
 | Scheduled 10 Dec | Tennis (250 km/h serve) | 35-could-you-return-this-serve |
 | Scheduled 10 Dec | Boxing (90% mental) | 36-boxing-is-mental |
 | Scheduled 10 Dec | Parkour | 37-parkour-is-insane |
+| Queued 11 Dec | "I wanna try everything" montage | 38-i-wanna-try-everything |
+| Queued 11 Dec | Go-karting POV | 39-pov-go-karting |
+| Queued 11 Dec | Mid-life crisis at 42 (loop) | 40-midlife-crisis-at-42 |
+| Queued 12 Dec | Zipline (don't look down) | 41-dont-look-down-zipline |
+| Queued 12 Dec | How hard can it be? (meme) | 42-how-hard-can-it-be |
+| Queued 12 Dec | Therapist: how do you relax? (meme) | 43-therapist-how-do-you-relax |
+| Queued 13 Dec | Rate this 1-10 (meme) | 44-rate-this-1-to-10 |
+| Queued 13 Dec | Friend made you go first (meme) | 45-friend-made-you-go-first |
+| Queued 13 Dec | Would you do this for $1,000? (meme) | 46-would-you-do-this-for-1000 |
 | Idea | Kayaking | |
 | Idea | Wingsuit / BASE (if footage exists) | |
 | Idea | Ice climbing / mountaineering | |
 | Idea | Kitesurfing / windsurfing | |
-| Idea | Zip-lining over canyons | |
 
 ## More sports ideas (all kinds)
 Football skills, volleyball, swimming, sprinting/athletics, gymnastics, martial arts (MMA, karate, judo), cycling/BMX, golf, horse riding, rowing, ice hockey, figure skating, Formula 1/karting, rugby, cricket, table tennis, archery, weightlifting/calisthenics, yoga, sailing, horse racing.

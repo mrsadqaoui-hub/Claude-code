@@ -28,7 +28,7 @@
 | Queued 11 Dec | "I wanna try everything" montage | 38-i-wanna-try-everything |
 | Queued 11 Dec | Go-karting POV | 39-pov-go-karting |
 | Queued 11 Dec | Mid-life crisis at 42 (loop) | 40-midlife-crisis-at-42 |
-| Queued 12 Dec | Zipline (don't look down) | 41-dont-look-down-zipline |
+| Queued 12 Dec | Zipline (don't look down) | 41-dont-look-down |
 | Queued 12 Dec | How hard can it be? (meme) | 42-how-hard-can-it-be |
 | Queued 12 Dec | Therapist: how do you relax? (meme) | 43-therapist-how-do-you-relax |
 | Queued 13 Dec | Rate this 1-10 (meme) | 44-rate-this-1-to-10 |

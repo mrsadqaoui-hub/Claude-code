@@ -54,6 +54,7 @@ Formats that work for any sport: "Could you do this?", "Day 1 vs Day 365", "POV:
 | Idea | Fastest goal in World Cup history |
 
 ## Rules
+- **No subtitles or on-screen text (from 13 Dec).** Pure footage + music only (`pure.py`). Captions/hashtags go in the YouTube description, not on the video.
 - Never repost other people's clips (copyright strikes). Use stock footage, animation or the owner's own footage.
 - Max 3 YouTube uploads a day through vidIQ's free plan, at 12:00, 17:00 and 21:00 Morocco time (UTC).
 - Every caption ends with a question to get comments.

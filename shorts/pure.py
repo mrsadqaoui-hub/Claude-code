@@ -35,6 +35,22 @@ REELS = {
         "hashtags": ["#seaofclouds", "#mountains", "#hiking", "#sunrise", "#nature", "#shorts"],
         "credits": ["Nur Rochmah", "Zakhar Vozhdaienko", "Mikita Yo", "Hera Permata S", "Sarowar Hussain"],
     },
+    "golden": {  # calm golden-hour loop: sunrise summits and sunset jumps
+        "out": "49-golden-hour", "music": "chill", "fade": 0.6,
+        "segs": [("hike/3.mp4", 12.0, 4.0), ("hike/1.mp4", 2.0, 3.5), ("cliff/4.mp4", 0.0, 3.5),
+                 ("sky/4.mp4", 7.0, 3.5), ("hike/3.mp4", 1.0, 3.5)],
+        "caption": "Golden hour hits different up here 🌅 Sunrise or sunset? 👇",
+        "hashtags": ["#goldenhour", "#sunrise", "#sunset", "#mountains", "#nature", "#shorts"],
+        "credits": ["Nur Rochmah", "Zakhar Vozhdaienko", "Mikita Yo", "Mustafa JDHAN", "Muhammed siyad"],
+    },
+    "campnight": {  # cosy night camp: tent glow, fire, cooking
+        "out": "50-night-under-the-stars", "music": "chill", "fade": 0.6,
+        "segs": [("camp/1.mp4", 1.0, 3.5), ("camp/3.mp4", 2.0, 3.5), ("camp/4.mp4", 1.0, 3.5),
+                 ("camp/2.mp4", 1.0, 3.5), ("camp/3.mp4", 8.0, 3.5)],
+        "caption": "This is what peace looks like 🏕️🔥 Would you sleep out here?",
+        "hashtags": ["#camping", "#campfire", "#outdoors", "#nature", "#relax", "#shorts"],
+        "credits": ["Pexels creators"],
+    },
 }
 
 

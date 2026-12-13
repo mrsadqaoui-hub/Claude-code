@@ -33,6 +33,7 @@ STYLES = {
     "cinematic": {"bpm": 90, "chords": ["Dm", "Bb", "F", "C"], "alt": ["Dm", "Bb", "Gm", "A"]},
     "chill": {"bpm": 80, "chords": ["Fmaj7", "Em7", "Dm7", "Cmaj7"], "alt": ["Bbmaj7", "Am7", "Dm9", "Cmaj7"]},
     "ambient": {"bpm": 70, "chords": ["Cmaj9", "Am7", "Fmaj7", "Gsus4"], "alt": ["Cadd9", "Em7", "Fmaj7", "G"]},
+    "synthwave": {"bpm": 100, "chords": ["Am", "F", "C", "G"], "alt": ["Dm", "F", "Am", "E"]},
     "hype": {"bpm": 128, "chords": ["Am", "F", "C", "G"], "alt": ["Am", "F", "C", "E"]},
 }
 ALIASES = {"epic": "cinematic"}
@@ -179,6 +180,36 @@ def compose(style, dur, cuts, seed=7):
                 s.note(2, rng.choice(top[1:]), x + 2.5, 1.5, 60)
         for cb in cut_beats:
             s.note(2, chord(seq[min(int(cb // 4), nbars - 1)], 6)[0], cb, 1.5, 55)
+
+    elif style == "synthwave":
+        s.prog(0, 38, 112, 64, 30)   # synth bass, driving 8ths
+        s.prog(1, 90, 88, 40, 110)   # polysynth pad
+        s.prog(2, 81, 86, 84, 90)    # saw lead
+        s.prog(3, 98, 62, 64, 120)   # crystal arp sparkle
+        s.prog(9, 0, 112, 64, 70)    # big reverb drums
+        mel = melody_bars(rng, seq, 5, [(0, 1), (1, 0.5), (1.5, 1), (2.5, 0.5), (3, 1)])
+        for b, c in enumerate(seq):
+            x = 4 * b
+            for p in chord(c, 4):
+                s.note(1, p, x, 4, 64)
+            r = chord(c, 2)[0]
+            for k in range(8):
+                s.note(0, r + (12 if k % 4 == 3 else 0), x + 0.5 * k, 0.42, 96 + (14 if k % 2 == 0 else 0))
+            arp = chord(c, 5)
+            for k in range(16):
+                s.note(3, arp[k % len(arp)], x + 0.25 * k, 0.2, 44 + (12 if k % 4 == 0 else 0))
+            if b >= 2:
+                for pos, ln, p in mel[b]:
+                    s.note(2, p, x + pos, ln * 0.95, 84)
+            for k in range(4):
+                s.note(9, 36, x + k, 0.3, 112 if k % 2 == 0 else 96)
+                s.note(9, 42, x + k + 0.5, 0.2, 60)
+            s.note(9, 38, x + 1, 0.4, 108)
+            s.note(9, 38, x + 3, 0.4, 108)
+            s.note(9, 39, x + 3, 0.4, 70)
+            if b % 4 == 3:
+                for k, d in enumerate((50, 48, 45, 43)):
+                    s.note(9, d, x + 3 + 0.25 * k, 0.25, 96)
 
     else:  # hype
         s.prog(0, 38, 112, 64, 20)   # synth bass

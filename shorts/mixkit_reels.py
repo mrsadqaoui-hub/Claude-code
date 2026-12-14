@@ -22,7 +22,7 @@ SRC = os.environ.get("MIXKIT_SRC", os.path.join(HERE, "assets", "broll", "mixkit
 REELS = {
     "coast": {
         "out": "55-flying-the-coast", "music": "energy", "fade": 0.0,
-        "segs": [(11897, 0.0, 3.2, 0.44, 0.48), (12994, 2.0, 3.0, 0.52, 0.62), (11897, 4.5, 2.8, 0.45, 0.5),
+        "segs": [(11897, 2.4, 3.2, 0.42, 0.5), (12994, 2.0, 3.0, 0.52, 0.62), (11897, 6.0, 2.8, 0.48, 0.52),
                  (4647, 0.5, 3.0, 0.52, 0.6), (11899, 8.0, 3.0, 0.5, 0.52), (12994, 7.2, 3.6, 0.55, 0.62)],
         "caption": "Flying where the cliffs meet the sea 🪂🌊 Would you try it?",
         "hashtags": ["#paragliding", "#coast", "#travel", "#adrenaline", "#nature", "#shorts"],
@@ -44,7 +44,7 @@ REELS = {
     "railway": {
         "out": "58-mountain-railway", "music": "ambient", "fade": 0.6,
         "segs": [(48925, 0.0, 6.0, 0.3, 0.55), (3024, 1.0, 4.0, 0.5, 0.6), (48925, 14.0, 4.0, 0.45, 0.55),
-                 (27768, 1.0, 3.5, 0.35, 0.45)],
+                 (48925, 28.0, 4.0, 0.4, 0.6)],
         "caption": "The most beautiful train ride in the mountains 🚞🏔️ Would you take it?",
         "hashtags": ["#train", "#alps", "#mountains", "#travel", "#nature", "#shorts"],
     },
@@ -71,7 +71,7 @@ def render(key):
         args += ["-ss", str(st), "-t", str(du + 0.05), "-i", os.path.join(SRC, f"{cid}.mp4")]
         x = f"(iw-ow)*min(1\\,max(0\\,({c0}+({c1}-{c0})*t/{du})-0.28125*ih/iw)/(1-0.5625*ih/iw))"
         chains.append(f"[{i}:v]fps=30,crop=w=ih*9/16:h=ih:x='{x}':y=0,scale=1080:1920:flags=lanczos,setsar=1,"
-                      f"eq=saturation=1.18:contrast=1.06,trim=0:{du},setpts=PTS-STARTPTS[v{i}]")
+                      f"eq=saturation=1.18:contrast=1.06,unsharp=5:5:0.7:5:5:0.0,trim=0:{du},setpts=PTS-STARTPTS[v{i}]")
     if fade:
         prev, off = "v0", 0.0
         for i in range(1, len(segs)):

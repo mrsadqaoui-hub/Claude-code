@@ -258,3 +258,76 @@ if __name__ == "__main__":
     out = sys.argv[1] if len(sys.argv) > 1 else "."
     for st in STYLES:
         print(soundtrack(os.path.join(out, f"demo-{st}.wav"), 16, [4, 8, 12], st))
+
+
+def energy_track(path, dur, cuts, drop_at, bpm=128, seed=4):
+    """High-energy track built around a video: snare-roll build, a drop exactly at `drop_at`
+    seconds, orchestra hits + crash on every cut, lead lifts an octave for the final section."""
+    spb = 60.0 / bpm
+    lead_in = 8                                # beats of build before the drop
+    shift = lead_in * spb - drop_at            # seconds trimmed from the front so the drop lands on time
+    total_beats = int((dur + shift) / spb) + 8
+    rng = random.Random(seed)
+    s = Song(bpm)
+    s.prog(0, 38, 112, 64, 25)    # synth bass
+    s.prog(1, 81, 96, 70, 55)     # saw lead
+    s.prog(2, 48, 100, 50, 70)    # strings
+    s.prog(3, 55, 100, 64, 70)    # orchestra hit
+    s.prog(4, 91, 70, 64, 90)     # pad
+    s.prog(5, 47, 110, 64, 50)    # timpani
+    s.prog(9, 0, 118, 64, 35)
+    prog = ["Am", "F", "C", "G"]
+    t_beat = lambda sec: (sec + shift) / spb
+    last = t_beat(cuts[-1]) if cuts else total_beats
+    # build: pad + rising notes + accelerating snare roll
+    for p in chord("Am", 4):
+        s.note(4, p, 0, lead_in, 70)
+    for k, p in enumerate([57, 60, 64, 67, 69, 72, 76, 79]):
+        s.note(1, p, k, 0.9, 60 + 5 * k)
+    for k in range(16):
+        s.note(9, 38, 4 + k * 0.25, 0.2, 50 + 4 * k)
+    for k in range(4):
+        s.note(9, 38, 7 + k * 0.25, 0.12, 110)
+    mel = melody_bars(rng, prog * 4, 5, [(0, 0.75), (0.75, 0.75), (1.5, 0.5), (2, 1), (3, 0.5), (3.5, 0.5)])
+    b = 0
+    x = lead_in
+    while x < total_beats:
+        c = prog[b % 4]
+        lift = 12 if x >= last - 0.01 else 0
+        for p in chord(c, 3):
+            for k in (0, 1.5, 3):              # string stabs, syncopated
+                s.note(2, p, x + k, 0.45, 92)
+        r = chord(c, 1)[0]
+        for k in range(8):                      # pumping offbeat bass octaves
+            s.note(0, r + (12 if k % 2 else 0), x + 0.5 * k, 0.38, 108 if k % 2 else 88)
+        for pos, ln, p in mel[b % len(mel)]:
+            s.note(1, p + lift, x + pos, ln * 0.9, 96)
+        for k in range(4):
+            s.note(9, 36, x + k, 0.3, 122)
+            s.note(9, 46, x + k + 0.5, 0.25, 78)
+        for k in range(16):
+            s.note(9, 42, x + 0.25 * k, 0.1, 42 + (20 if k % 2 == 0 else 0))
+        s.note(9, 39, x + 1, 0.3, 112)
+        s.note(9, 39, x + 3, 0.3, 112)
+        if b % 2 == 1:
+            for k, d in enumerate((48, 47, 45, 43)):
+                s.note(9, d, x + 3 + 0.25 * k, 0.25, 100)
+        x += 4
+        b += 1
+    for cb in [lead_in] + [t_beat(c) for c in cuts]:
+        s.note(3, 57, cb, 1, 115)
+        s.note(3, 45, cb, 1, 115)
+        s.note(5, 45, cb, 1, 120)
+        s.note(9, 49, cb, 1.5, 88)
+        s.note(9, 36, cb, 0.4, 127)
+    with tempfile.TemporaryDirectory() as td:
+        mid, raw = os.path.join(td, "m.mid"), os.path.join(td, "m.wav")
+        s.save(mid)
+        subprocess.run(["fluidsynth", "-ni", "-q", "-g", "0.8", "-r", "44100", "-F", raw, SF2, mid],
+                       check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        fo = max(0.0, dur - 1.2)
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", raw, "-af",
+                        f"atrim={shift}:{shift + dur},asetpts=PTS-STARTPTS,afade=t=in:d=0.05,afade=t=out:st={fo}:d=1.2,"
+                        "highpass=f=35,acompressor=threshold=0.25:ratio=3:attack=5:release=80,"
+                        "loudnorm=I=-12:TP=-1.0:LRA=8", "-ar", "44100", "-ac", "2", path], check=True)
+    return path

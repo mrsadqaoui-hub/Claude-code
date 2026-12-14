@@ -3,8 +3,10 @@
     python3 synth.py [key]
 
 Scenes:
-  neon   synthwave drive: striped retro sun, neon mountains, scrolling glow grid,
-         twinkling stars; grid and sun pulse on the music's beat.
+  neon    synthwave drive: striped retro sun, neon mountains, scrolling glow grid,
+          twinkling stars; grid and sun pulse on the music's beat.
+  aurora  northern lights rippling over mountains, mirrored in a lake (scenes.py)
+  orbit   ringed gas giant rising through a nebula, sun flare at the limb (scenes.py)
 Music: original synthwave track from music.py.
 """
 
@@ -19,12 +21,23 @@ from PIL import Image, ImageDraw, ImageFilter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from music import STYLES, soundtrack  # noqa: E402
 from reel_maker import FPS, H, HERE, W  # noqa: E402
+from scenes import SCENES  # noqa: E402
 
 REELS = {
     "neon": {
         "out": "51-neon-drive", "dur": 16.0, "music": "synthwave",
         "caption": "POV: you're driving into 1986 🌆🎶 Turn the volume up 🔊",
         "hashtags": ["#synthwave", "#retrowave", "#80s", "#aesthetic", "#vibes", "#shorts"],
+    },
+    "aurora": {
+        "out": "52-northern-lights", "dur": 16.0, "music": "ambient", "seed": 21, "scene": "aurora",
+        "caption": "Imagine camping here tonight 🌌💚 Northern lights over a silent lake",
+        "hashtags": ["#northernlights", "#aurora", "#nightsky", "#relaxing", "#aesthetic", "#shorts"],
+    },
+    "orbit": {
+        "out": "53-planet-rise", "dur": 16.0, "music": "cinematic", "seed": 3, "scene": "orbit",
+        "caption": "Planet rise 🪐✨ Would you take a one-way ticket?",
+        "hashtags": ["#space", "#planet", "#universe", "#cinematic", "#scifi", "#shorts"],
     },
 }
 
@@ -130,8 +143,8 @@ def render(key):
     bpm = STYLES[cfg["music"]]["bpm"]
     out = os.path.join(HERE, "output", cfg["out"] + ".mp4")
     wav = out + ".wav"
-    soundtrack(wav, dur, [], cfg["music"])
-    frame = neon_scene(dur, bpm)
+    soundtrack(wav, dur, [], cfg["music"], seed=cfg.get("seed", 7))
+    frame = SCENES[cfg["scene"]](dur, bpm) if "scene" in cfg else neon_scene(dur, bpm)
     ff = subprocess.Popen([
         "ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
         "-r", str(FPS), "-i", "-", "-i", wav, "-c:v", "libx264", "-preset", "medium", "-crf", "18",

@@ -48,6 +48,14 @@ REELS = {
         "caption": "The most beautiful train ride in the mountains 🚞🏔️ Would you take it?",
         "hashtags": ["#train", "#alps", "#mountains", "#travel", "#nature", "#shorts"],
     },
+    "luxury": {
+        "out": "59-real-luxuries", "music": "chill", "fade": 0.25,
+        "segs": [(47311, 2.0, 2.6, 0.24, 0.27), (45723, 1.0, 2.4, 0.45, 0.5), (4122, 1.0, 2.8, 0.3, 0.72),
+                 (2771, 1.0, 2.4, 0.42, 0.42), (43169, 0.5, 2.3, 0.55, 0.58), (9993, 2.0, 2.6, 0.5, 0.62),
+                 (15814, 0.0, 2.6, 0.2, 0.32), (47818, 5.0, 3.2, 0.36, 0.38)],
+        "caption": "\"I wanna be rich\" 🔥⛺ The real luxuries of life.",
+        "hashtags": ["#camping", "#campfire", "#outdoors", "#vanlife", "#nature", "#shorts"],
+    },
 }
 
 

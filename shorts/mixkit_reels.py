@@ -50,6 +50,7 @@ REELS = {
     },
     "luxury": {
         "out": "59-real-luxuries", "music": "chill", "fade": 0.25,
+        "track": ("998.mp3", 2.0, '"Hooligans" from Mixkit (mixkit.co, free license)'),
         "segs": [(47311, 2.0, 2.6, 0.24, 0.27), (45723, 1.0, 2.4, 0.45, 0.5), (4122, 1.0, 2.8, 0.3, 0.72),
                  (2771, 1.0, 2.4, 0.42, 0.42), (43169, 0.5, 2.3, 0.55, 0.58), (9993, 2.0, 2.6, 0.5, 0.62),
                  (15814, 0.0, 2.6, 0.2, 0.32), (47818, 5.0, 3.2, 0.36, 0.38)],
@@ -69,7 +70,13 @@ def render(key):
         cuts.append(round(acc, 3))
     out = os.path.join(HERE, "output", cfg["out"] + ".mp4")
     wav = out + ".wav"
-    if cfg["music"] == "energy":
+    track = cfg.get("track")  # (file in assets/music, start s, credit): free Mixkit music instead of our own
+    if track:
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", str(track[1]), "-t", str(total),
+                        "-i", os.path.join(HERE, "assets", "music", track[0]), "-af",
+                        f"afade=t=in:d=0.3,afade=t=out:st={total - 1.5:.2f}:d=1.5,loudnorm=I=-14:TP=-1.5:LRA=11",
+                        "-ar", "44100", wav], check=True)
+    elif cfg["music"] == "energy":
         energy_track(wav, total, cuts[1:], cuts[0])        # the drop lands on the first cut
     else:
         soundtrack(wav, total, cuts, cfg["music"], seed=hash(key) % 97)
@@ -97,7 +104,8 @@ def render(key):
     os.remove(wav)
     with open(os.path.join(HERE, "output", cfg["out"] + ".txt"), "w") as f:
         f.write(cfg["caption"] + "\n\n" + " ".join(cfg["hashtags"])
-                + "\n\nFootage: Mixkit (mixkit.co). Music: original composition (copyright-free)\n")
+                + "\n\nFootage: Mixkit (mixkit.co). Music: "
+                + (track[2] if track else "original composition (copyright-free)") + "\n")
     print(f"✓ {out} ({total:.1f}s)")
 
 

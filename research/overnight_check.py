@@ -22,6 +22,7 @@ for n in("qqq1d","spy1d"):
 for n,pv,cost in(("nq1h",20,15),("es1h",50,17)):
     d=load(n); d["day"]=d.index.date; d["h"]=d.index.hour
     print("\n==",n,d.index[0],d.index[-1],"USD per 1 contract, cost",cost,"rt; bars",len(d))
+    etf=load({"nq1h":"qqq1d","es1h":"spy1d"}[n]); flag={x.date():c-o for x,o,c in zip(etf.index,etf.open,etf.close)}
     g={k:v for k,v in d.groupby("day")}; days=sorted(g); R=[]
     for i,t in enumerate(days):
         e=g[t]; e18=e[e.h==18]
@@ -31,11 +32,8 @@ for n,pv,cost in(("nq1h",20,15),("es1h",50,17)):
             z=g[x]; z=z[z.h==4]
             if len(z): ex=(x,z.open.iloc[0]);break
         if not ex or (ex[0]-t).days>1: continue
-        # last completed RTH day (Sun evening -> Friday)
-        rd=None
-        for x in reversed(days[max(0,i-4):i+1]):
-            z=g[x]; z=z[(z.h>=9)&(z.h<16)]
-            if len(z)>=5: rd=z.close.iloc[-1]-z.open.iloc[0];break
+        # last cash session 09:30-16:00 from the ETF's daily open/close (hourly bars cannot start at 09:30)
+        rd=next((flag[x] for x in ((pd.Timestamp(t)-pd.Timedelta(days=k)).date() for k in range(6)) if x in flag),None)
         path=pd.concat([e[e.h>=18],g[ex[0]][g[ex[0]].h<4]])
         R.append((pd.Timestamp(t),(ex[1]-e18.open.iloc[0])*pv-cost,rd,(path.low.min()-e18.open.iloc[0])*pv))
     r=pd.DataFrame(R,columns=["t","pnl","rd","mae"]).set_index("t"); red=r.rd<0

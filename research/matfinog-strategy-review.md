@@ -1,6 +1,9 @@
 # MatFinOg (Mattia/Matteo Conti): strategy review
 
-Research notes, 22 Dec 2026. Not financial advice. No bot built yet.
+Research notes, 22 Dec 2026. Not financial advice. Bot: see `bot/`.
+
+**Correction:** the first version measured the "down day" from 9:00 instead of 9:30 New York, which made the
+overnight results look better (NQ +$104,195, PF 1.42). The figures below are corrected.
 
 **Coverage:** 3 of 17 long videos read as full transcripts (ORB, overnight, intraday bias), plus the written
 summary of his ChartFanatics episode. The other 14 long videos were not read, and of ~850 Shorts only the titles of
@@ -35,15 +38,18 @@ Our check, Aug 2024-Dec 2026, Yahoo hourly, $15 (NQ) / $17 (ES) round-trip cost,
 
 | | Trades | Net | Win | PF | Max DD (closed trades) |
 |---|---|---|---|---|---|
-| NQ after down days | 269 | +$104,195 | 62% | 1.42 | $23,565 |
-| NQ after up days | 309 | -$7,375 | 50% | 0.98 | $64,890 |
+| NQ after down days | 271 | +$75,295 | 60% | 1.27 | $20,730 |
+| NQ after up days | 307 | +$21,525 | 51% | 1.07 | $51,805 |
 | NQ every night | 578 | +$96,820 | 55% | 1.17 | $63,865 |
-| ES after down days | 271 | +$59,056 | 60% | 1.52 | $11,397 |
+| ES after down days | 272 | +$54,701 | 59% | 1.49 | $11,816 |
 
-- NQ after down days: worst night -$15,080. Without the best 5 nights: $60,155.
+- NQ after down days: worst night -$15,080. Without the best 5 nights: $31,255.
 - Worst unrealised loss across all nights: -$20,780 NQ.
-- 1 MNQ after down days ($3 cost): +$10,016, DD $2,378. Bootstrap of one year: ~10% chance of a losing year,
-  median DD ~$2,260, 5% chance of DD above ~$4,700.
+- 1 MNQ after down days ($3 cost): +$7,123, DD $2,137. Bootstrap of one year: ~19% chance of a losing year,
+  median DD ~$2,600, 5% chance of DD above ~$5,500, ~53% chance of DD above $2,500.
+- The NQ result is not statistically significant (t = 1.4).
+- Emergency stop (2 points cost): 1% to 2.5% stops cut total return from 14.6% to 6-12% of position value;
+  a 3% stop was hit twice in 271 trades and kept 13.9%.
 - Longer history (QQQ close to next open, a proxy): the down-day filter added nothing in 2010-2020.
 - NY Fed, 1 Jul 2026, "The Disappearing Overnight Drift": the 2-3am ET return averaged about zero since 2021.
 

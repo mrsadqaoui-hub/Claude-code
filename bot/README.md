@@ -1,0 +1,38 @@
+# OvernightDrift: MT5 demo bot
+
+Buys US100Cash at 18:00 New York (01:00 XM server time) if the last full cash session closed down.
+Sells at 04:00 New York (11:00 server). One trade a day, long only. Not financial advice.
+
+## Install on your laptop
+1. Log MT5 in to an **XM demo account** (hedging).
+2. MT5: **File > Open Data Folder**, then open `MQL5/Experts` and copy `OvernightDrift.mq5` there.
+3. Press **F4** (MetaEditor), open the file, press **F7**. It should say **0 errors**. If not, send me the messages.
+4. In MT5 open a **US100Cash** chart, turn on **Algo Trading**, and drag OvernightDrift from the Navigator onto it.
+   In the Common tab, tick **Allow Algo Trading**.
+5. The chart's top-left corner should say `running, waiting for 01:00 server time`.
+
+## Backtest it first (Strategy Tester, Ctrl+R)
+Expert OvernightDrift, symbol US100Cash, M5, the longest period available, modelling **Every tick based on real ticks**,
+your demo balance as the deposit. Save the report and send it to me. The clock check is off in the tester, so confirm that
+trades open at 01:00 and close at 11:00.
+
+## Keep the laptop on
+The timed exit needs MT5 running, online and awake from 01:00 to 11:00 server time. If it is off, only the emergency stop
+protects the trade; the bot sells as soon as MT5 is back, and overnight swap may be charged.
+
+## Settings
+| Setting | Default | Meaning |
+|---|---|---|
+| InpRiskPct | 1.0 | % of balance lost if the emergency stop is hit (max 2) |
+| InpStopPct | 3.0 | Emergency stop, % below entry. A gap can fill worse |
+| InpDailyLossPct | 3.0 | Closes the trade and stops for the day |
+| InpMaxDrawdownPct | 10.0 | Closes the trade and locks the bot. Unlock with InpResetPeak |
+| InpMaxSpread | 5.0 | No entry above this spread, in index points |
+| InpEntryWindowMin | 30 | How long after 01:00 it may still enter |
+| InpDemoOnly | true | Refuses real accounts |
+
+The two loss limits watch the whole account. Losses from your other trades, and withdrawals, count towards them.
+
+## Tests
+`python3 bot/test/run.py NQ_HOURLY.json` (needs g++, pandas, numpy) runs the bot's source against a simulated broker.
+It checks the code's behaviour. It is not a MetaTrader compile and does not measure profit on XM prices.

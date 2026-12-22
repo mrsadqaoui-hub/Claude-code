@@ -1,0 +1,58 @@
+# MatFinOg (Mattia/Matteo Conti): strategy review
+
+Research notes, 22 Dec 2026. Not financial advice. No bot built yet.
+
+**Coverage:** 3 of 17 long videos read as full transcripts (ORB, overnight, intraday bias), plus the written
+summary of his ChartFanatics episode. The other 14 long videos were not read, and of ~850 Shorts only the titles of
+the 50 most viewed. His backtests are his own claims; no trade log or live track record was seen.
+
+## 1. Opening range breakout (ORB), Nasdaq futures, long only
+Rules: range 9:30-10:00 ET; 5m close above the high = buy; stop at range low; target 1R (page: test 1R-2R);
+time exit 15:00 ET (page: ~15:30); one trade a day; size so each trade risks the same dollars.
+
+| Version (his backtest, 2021 to ~May 2026, 1 NQ unless noted) | Net profit | Max drawdown | Profit/DD |
+|---|---|---|---|
+| Base, with delta filter (846 trades, ~58% wins, PF 1.33) | ~$182,000 | ~$25,300 (17.6%) | ~7.2 |
+| No delta filter | ~$170,000 | ~$26,500 | ~6.4 |
+| Volatility-sized | ~$317,000 | not stated (~$36-37k implied) | ~8.7 |
+
+He says: shorts add nothing; profit per trade is much smaller back to 2015.
+Our check: exact rule on MNQ, last 60 days only: 25 long trades, +$2,556, DD $1,965 (t=1.2, proves nothing).
+60-minute-range variant on QQQ since Jan 2024 (NOT his exact rule): long side about zero (-0.01R a trade, 332 trades).
+
+## 2. Overnight drift, Nasdaq futures, long only
+Rules: buy 18:00 ET, sell 04:00 ET, only if that day's 9:30-16:00 session closed down. No stop.
+
+| Version (his backtest, 2021-mid 2026, 1 NQ, after costs) | Trades | Net | Win | PF |
+|---|---|---|---|---|
+| Overnight range breakout | 521 | ~$57,000 | 53% | 1.27 |
+| Every night | 1,424 | ~$141,000 | n/a | n/a |
+| Only after down days | 628 | ~$137,000 | 58% | 1.39 |
+
+He gives **no drawdown** for any of these.
+
+Our check, Aug 2024-Dec 2026, Yahoo hourly, $15 (NQ) / $17 (ES) round-trip cost, 1 contract:
+
+| | Trades | Net | Win | PF | Max DD (closed trades) |
+|---|---|---|---|---|---|
+| NQ after down days | 269 | +$104,195 | 62% | 1.42 | $23,565 |
+| NQ after up days | 309 | -$7,375 | 50% | 0.98 | $64,890 |
+| NQ every night | 578 | +$96,820 | 55% | 1.17 | $63,865 |
+| ES after down days | 271 | +$59,056 | 60% | 1.52 | $11,397 |
+
+- NQ after down days: worst night -$15,080. Without the best 5 nights: $60,155.
+- Worst unrealised loss across all nights: -$20,780 NQ.
+- 1 MNQ after down days ($3 cost): +$10,016, DD $2,378. Bootstrap of one year: ~10% chance of a losing year,
+  median DD ~$2,260, 5% chance of DD above ~$4,700.
+- Longer history (QQQ close to next open, a proxy): the down-day filter added nothing in 2010-2020.
+- NY Fed, 1 Jul 2026, "The Disappearing Overnight Drift": the 2-3am ET return averaged about zero since 2021.
+
+## 3. VWAP trend (1m): long above session VWAP, short below, exit on recross. No results given; not tested.
+## 4. PEAD (stocks): beat + positive reaction, buy next open, hold ~60 days, 1-2% each. No results on the page; not tested.
+## 5. Hour-of-day bias (ES): his own demo looked good in sample and was weak out of sample. Do not trade.
+
+## Sources
+- https://www.youtube.com/watch?v=wm6XQFw1GHI , https://www.youtube.com/watch?v=ueVIjmC9glg , https://www.youtube.com/watch?v=WUh7nIIRo9g
+- https://www.chartfanatics.com/strategies/institutional-strategy-development-framework
+- https://libertystreeteconomics.newyorkfed.org/2026/07/the-disappearing-overnight-drift/ (read via search extracts)
+- https://www.mql5.com/en/blogs/post/776235 (ORB replication, read via search extracts)

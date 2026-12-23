@@ -84,7 +84,21 @@ Overnight bias evidence:
 - Prop firms: he quotes ~39% pass odds per challenge for his three-strategy mix. He also says the golden ticket is
   unlikely to make money on your own capital.
 
+## 7. Independent check and more setups, 23 Dec 2026 (later)
+- The Algovibes channel rebuilt 21 of his strategies with costs. **Overnight bias since 2020: PF 1.5, 53% wins, $236,000 on
+  one contract, every year positive, better than all of 1,000 random-entry versions.** His claim was PF 1.4, 53%, ~$200,000.
+  We read a transcript; we have not seen the code or trades. That channel sells its code. No drawdown was given.
+- Same source: overnight range breakout PF 1.29, but it lost in 2021 and 2022. Golden ticket: 63.5% wins, 43% challenge pass
+  rate (his: 49.8%). Vault break $131,000 against $107,000 for simply buying daily at the same time. His improved
+  Valentini ORB made ~40% less than he showed. "70% continuation after CPI" measured 47%.
+- A second channel tested the 1-minute VWAP flip (671% claim): fees left 33% on Nasdaq, nothing on the S&P 500.
+- Our overnight range breakout test: hourly approximation, 2.4 years, 177 trades, PF 1.26, max DD $18,185, but -0.01R a
+  trade. Exact rule, last 60 days: 18 trades, PF 0.82. Not worth a bot.
+- ChartFanatics podcast (four paper-based ideas): market intraday momentum/ORB, VWAP flip, post-earnings drift (small and
+  mid caps, ~60 days, needs earnings data we lack), overnight drift. No new Nasdaq setup beyond those tested.
+
 ## Sources
+- https://sozai.app/transcript/matteo-conti-didnt-like-my-video-tested-everything/ , https://sozai.app/transcript/matteo-conti-vwap-strategy-backtested/ , https://sozai.app/transcript/institutional-scalping-strategies-market-makers-secret/
 - https://www.youtube.com/watch?v=mUeDgNf84o0 , https://www.youtube.com/watch?v=rNC90QEgp-Q , https://www.youtube.com/watch?v=_p0sQu9wsnk , https://www.youtube.com/watch?v=Ipyf-0HYVUg
 - https://sozai.app/transcript/hedge-fund-manager-cracks-prop-trading/ , https://sozai.app/transcript/market-maker-golden-ticket-vwap-strategy/
 - https://www.youtube.com/watch?v=wm6XQFw1GHI , https://www.youtube.com/watch?v=ueVIjmC9glg , https://www.youtube.com/watch?v=WUh7nIIRo9g

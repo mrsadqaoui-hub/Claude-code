@@ -1,3 +1,31 @@
+# Demo bots for MT5 / XM (US100Cash)
+
+| Bot | Trades | Attach to |
+|---|---|---|
+| **OvernightBias** (main) | Long or short, 17:00-22:30 server time | US100Cash chart, any timeframe |
+| **OvernightDrift** | Long only, 01:00-11:00 server time | A second US100Cash chart |
+
+Each has its own ID, so they can run together on a hedging account. The two loss limits in each bot watch the whole account.
+Install and backtest OvernightBias exactly like OvernightDrift below.
+
+## OvernightBias
+New York time: range 01:00-09:30; 09:30 open in the top third = longs only, bottom third = shorts only, middle = no trade.
+Enter after the first 15-minute close beyond the 09:30-09:45 range in that direction with ADX above 20.
+Stop 0.3 x the 15-day average daily range, target 3 x the stop, exit 15:30. One trade a day.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| InpRiskPct | 0.5 | % of balance lost if the stop is hit (max 2) |
+| InpStopAtr / InpTargetR | 0.3 / 3.0 | Stop and target, his values |
+| InpMinAdx | 20 | Trend filter (0 = off) |
+| InpDailyLossPct / InpMaxDrawdownPct | 3 / 10 | Stop for the day / lock the bot |
+| InpMaxSpread | 5.0 | No entry above this spread, in index points |
+
+It skips US holidays and early closes. It does not avoid news. The laptop must be on and online from 17:00 to 22:30 server
+time. Tests: `python3 bot/test/run_bias.py NQ_HOURLY.json QQQ_DAILY.json`.
+
+---
+
 # OvernightDrift: MT5 demo bot
 
 Buys US100Cash at 18:00 New York (01:00 XM server time) if the last full cash session closed down.

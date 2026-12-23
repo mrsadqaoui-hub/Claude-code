@@ -5,7 +5,9 @@ Research notes, 22 Dec 2026. Not financial advice. Bot: see `bot/`.
 **Correction:** the first version measured the "down day" from 9:00 instead of 9:30 New York, which made the
 overnight results look better (NQ +$104,195, PF 1.42). The figures below are corrected.
 
-**Coverage:** 3 of 17 long videos read as full transcripts (ORB, overnight, intraday bias), plus the written
+**Update 23 Dec 2026:** see section 6 for the best setup found so far.
+
+**Coverage on 22 Dec:** 3 of 17 long videos read as full transcripts (ORB, overnight, intraday bias), plus the written
 summary of his ChartFanatics episode. The other 14 long videos were not read, and of ~850 Shorts only the titles of
 the 50 most viewed. His backtests are his own claims; no trade log or live track record was seen.
 
@@ -57,7 +59,34 @@ Our check, Aug 2024-Dec 2026, Yahoo hourly, $15 (NQ) / $17 (ES) round-trip cost,
 ## 4. PEAD (stocks): beat + positive reaction, buy next open, hold ~60 days, 1-2% each. No results on the page; not tested.
 ## 5. Hour-of-day bias (ES): his own demo looked good in sample and was weak out of sample. Do not trade.
 
+## 6. Update, 23 Dec 2026: seven more setups
+Read in full: gold, Turtle trend, "$500k funded" and prop challenge videos. Read in large part: two IQCapital interviews
+(auto-made transcripts). Now 7 of 17 long videos. All tests below are ours, on Yahoo data.
+
+| Setup | Test | Result |
+|---|---|---|
+| **Overnight bias** | Exact rules, 50 sessions | 18 trades, +0.47R each, PF 1.88; trading against it loses |
+| **Overnight bias** | Hourly proxy, Aug 2024-Dec 2026 | 172 trades, 51% wins, PF 1.53, +0.12R each, worst run -8R |
+| Drift VWAP pullback ("golden ticket") | Exact, 50 sessions | 181 trades, 68% wins, PF 1.18, t=1.1 |
+| Vault break | Exact, 50 sessions | 48 trades, PF 0.79, loses |
+| VWAP + ADX | Exact, 20 sessions of 1-min data | 8 trades, no conclusion |
+| Turtle trend 60m (2xATR read as a trailing stop) | NQ, ES, gold, 2.4 years | PF 1.16, 0.93, 1.13; drawdowns $60,000+ |
+| Gold 4h spring | 2.4 years | PF 0.99-1.21 depending on where the 4h bars start; he would not trade it either |
+| Noise bands (hourly variant) | 2.4 years, QQQ | PF 1.25, t=1.1, mostly in the first half |
+
+Overnight bias evidence:
+- Proxy = 60-minute instead of 15-minute opening range, no ADX filter, his stop, target and exit, 0.02% cost.
+- For: shuffling the signal across days matched the real result in 0.7% of 150 shuffles.
+- Against: on the S&P 500 the signal adds nothing (PF 1.12; 47% of shuffles did as well). About 9 setups were tried, so
+  one good-looking result is partly expected. R by year: 2024 +14.8, 2025 +0.6, 2026 +5.8.
+- Doubling the cost to 0.04% cuts PF to 1.36. Correlation with the overnight drift strategy: -0.03.
+- His claim: 53% wins, profitable long and short. In the live video this setup did not trigger that day.
+- Prop firms: he quotes ~39% pass odds per challenge for his three-strategy mix. He also says the golden ticket is
+  unlikely to make money on your own capital.
+
 ## Sources
+- https://www.youtube.com/watch?v=mUeDgNf84o0 , https://www.youtube.com/watch?v=rNC90QEgp-Q , https://www.youtube.com/watch?v=_p0sQu9wsnk , https://www.youtube.com/watch?v=Ipyf-0HYVUg
+- https://sozai.app/transcript/hedge-fund-manager-cracks-prop-trading/ , https://sozai.app/transcript/market-maker-golden-ticket-vwap-strategy/
 - https://www.youtube.com/watch?v=wm6XQFw1GHI , https://www.youtube.com/watch?v=ueVIjmC9glg , https://www.youtube.com/watch?v=WUh7nIIRo9g
 - https://www.chartfanatics.com/strategies/institutional-strategy-development-framework
 - https://libertystreeteconomics.newyorkfed.org/2026/07/the-disappearing-overnight-drift/ (read via search extracts)

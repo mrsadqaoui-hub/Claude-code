@@ -97,6 +97,21 @@ Overnight bias evidence:
 - ChartFanatics podcast (four paper-based ideas): market intraday momentum/ORB, VWAP flip, post-earnings drift (small and
   mid caps, ~60 days, needs earnings data we lack), overnight drift. No new Nasdaq setup beyond those tested.
 
+## 8. Overnight bias on gold futures, 23 Dec 2026
+Our tests, 1 GC contract, $25 round-trip cost. **No edge found: do not run the Nasdaq bot on gold.**
+
+| Test | Trades | Win | PF | Net | Max DD |
+|---|---|---|---|---|---|
+| Exact rules, 09:30 open, ~60 days | 18 | 50% | 0.77 | -$4,473 | $6,159 |
+| Same, 08:20 gold open | 20 | 60% | 1.71 | +$10,312 | $11,768 |
+| Hourly approximation, 08:00 open, 2.4 years | 208 | 45% | 0.99 | -$1,486 | $39,616 |
+| Hourly approximation, 09:00 open, 2.4 years | 146 | 45% | 0.70 | -$30,516 | $32,959 |
+
+The 08:20 result is 20 trades, lost money in its second half, and the longer 08:00 test does not support it.
+The hourly method is rough: the same method with a 09:00 open gives only PF 1.09 on Nasdaq.
+Best gold candidate so far: Turtle trend, 60 minutes, long only, PF 1.40, +$105,000, max DD $31,000 per contract, but all of
+the profit came in the second half of a gold bull market.
+
 ## Sources
 - https://sozai.app/transcript/matteo-conti-didnt-like-my-video-tested-everything/ , https://sozai.app/transcript/matteo-conti-vwap-strategy-backtested/ , https://sozai.app/transcript/institutional-scalping-strategies-market-makers-secret/
 - https://www.youtube.com/watch?v=mUeDgNf84o0 , https://www.youtube.com/watch?v=rNC90QEgp-Q , https://www.youtube.com/watch?v=_p0sQu9wsnk , https://www.youtube.com/watch?v=Ipyf-0HYVUg

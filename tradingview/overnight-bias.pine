@@ -1,0 +1,69 @@
+//@version=6
+// Overnight bias breakout (rules: M. Conti). Chart: Nasdaq futures MNQ1! or NQ1!, 15 minutes.
+// New York time: range 01:00-09:30. 09:30 open in the top third = longs only, bottom third = shorts only.
+// Enter after the first 15-minute close beyond the 09:30-09:45 bar with ADX above the minimum.
+// Stop 0.3 x average daily range, target 3 x the stop, exit 15:30, one trade a day. Research only, not advice.
+strategy("Overnight Bias Breakout", overlay = true, initial_capital = 100000, default_qty_type = strategy.fixed, default_qty_value = 1, commission_type = strategy.commission.cash_per_contract, commission_value = 0.75, slippage = 1, calc_on_every_tick = false, process_orders_on_close = false)
+
+contracts = input.int(1, "Contracts", minval = 1)
+stopAtr   = input.float(0.3, "Stop, x average daily range", minval = 0.05, step = 0.05)
+targetR   = input.float(3.0, "Target, x the stop", minval = 0.5, step = 0.5)
+minAdx    = input.float(20.0, "Minimum ADX (0 = off)", minval = 0)
+
+if barstate.isfirst and not (timeframe.isminutes and timeframe.multiplier == 15)
+    runtime.error("Set the chart to 15 minutes.")
+
+NY = "America/New_York"
+hm = hour(time, NY) * 100 + minute(time, NY)
+newDay = ta.change(dayofmonth(time, NY)) != 0
+
+// Average true range of the 15 finished daily bars (known before today, does not repaint)
+dayRange = request.security(syminfo.tickerid, "D", ta.sma(ta.tr(true), 15)[1], lookahead = barmerge.lookahead_on)
+[plusDi, minusDi, adx] = ta.dmi(14, 14)
+
+var float nightHigh = na
+var float nightLow = na
+var int nightBars = 0
+var float orHigh = na
+var float orLow = na
+var int side = 0
+var bool done = false
+
+if newDay
+    nightHigh := na
+    nightLow := na
+    nightBars := 0
+    orHigh := na
+    orLow := na
+    side := 0
+    done := false
+
+if hm >= 100 and hm < 930
+    nightHigh := na(nightHigh) ? high : math.max(nightHigh, high)
+    nightLow := na(nightLow) ? low : math.min(nightLow, low)
+    nightBars += 1
+
+if hm == 930 and nightBars >= 32 and nightHigh > nightLow
+    orHigh := high
+    orLow := low
+    place = (open - nightLow) / (nightHigh - nightLow)
+    side := place > 2.0 / 3.0 ? 1 : place < 1.0 / 3.0 ? -1 : 0
+
+broke = side == 1 ? close > orHigh : side == -1 ? close < orLow : false
+signal = broke and not done and hm >= 945 and hm <= 1500 and (minAdx == 0 or adx > minAdx) and dayRange > 0 and strategy.position_size == 0
+
+if signal
+    done := true
+    ticks = math.round(stopAtr * dayRange / syminfo.mintick)
+    strategy.entry("Bias", side == 1 ? strategy.long : strategy.short, qty = contracts, alert_message = side == 1 ? "BUY overnight bias" : "SELL overnight bias")
+    strategy.exit("Stop/Target", "Bias", loss = ticks, profit = math.round(ticks * targetR), alert_message = "EXIT overnight bias: stop or target")
+
+// 15:30 exit. Any other bar outside 09:45-15:15 also closes, so nothing is held after a half day.
+if strategy.position_size != 0 and (hm >= 1515 or hm < 930)
+    strategy.close_all(comment = "15:30 exit", alert_message = "EXIT overnight bias: time")
+
+plot(hm >= 930 and hm < 1530 ? nightHigh : na, "Night high", color.gray, style = plot.style_linebr)
+plot(hm >= 930 and hm < 1530 ? nightLow : na, "Night low", color.gray, style = plot.style_linebr)
+plot(hm >= 945 and hm < 1530 ? orHigh : na, "Opening high", color.orange, style = plot.style_linebr)
+plot(hm >= 945 and hm < 1530 ? orLow : na, "Opening low", color.orange, style = plot.style_linebr)
+bgcolor(hm >= 930 and hm < 1530 and side != 0 ? color.new(side == 1 ? color.green : color.red, 92) : na)

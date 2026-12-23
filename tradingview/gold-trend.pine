@@ -1,0 +1,39 @@
+//@version=6
+// Turtle-style trend, long only (idea: M. Conti; the trailing stop is our reading of his rule).
+// Chart: gold futures MGC1! or GC1!, 60 minutes. Research only, not advice.
+// Above the 200-bar average, buy a break of the 40-bar high. Stop 2 x ATR(14), trailed on each close.
+// Holds overnight and over weekends.
+strategy("Gold Trend, Long Only", overlay = true, initial_capital = 100000, default_qty_type = strategy.fixed, default_qty_value = 1, commission_type = strategy.commission.cash_per_contract, commission_value = 0.75, slippage = 1, calc_on_every_tick = false, process_orders_on_close = false)
+
+contracts = input.int(1, "Contracts", minval = 1)
+trendLen  = input.int(200, "Trend average, bars", minval = 2)
+breakLen  = input.int(40, "Breakout, bars", minval = 2)
+atrMult   = input.float(2.0, "Stop, x ATR", minval = 0.5, step = 0.5)
+
+if barstate.isfirst and not (timeframe.isminutes and timeframe.multiplier == 60)
+    runtime.error("Set the chart to 1 hour.")
+
+trend = ta.sma(close, trendLen)
+top = ta.highest(high, breakLen)
+range14 = ta.sma(ta.tr(true), 14)
+stopDist = atrMult * range14
+var float plannedDist = na
+var float trail = na
+
+if strategy.position_size > 0
+    if strategy.position_size[1] <= 0
+        trail := strategy.position_avg_price - plannedDist
+    trail := math.max(trail, close - stopDist)
+    strategy.exit("Trail", "Long", stop = trail, alert_message = "EXIT gold trend")
+else
+    trail := na
+    if close > trend and not na(top) and not na(range14)
+        plannedDist := stopDist
+        strategy.entry("Long", strategy.long, qty = contracts, stop = top, alert_message = "BUY gold trend")
+        strategy.exit("Trail", "Long", loss = math.round(stopDist / syminfo.mintick), alert_message = "EXIT gold trend")
+    else
+        strategy.cancel("Long")
+
+plot(trend, "Trend average", color.blue)
+plot(top, "40-bar high", color.gray)
+plot(trail, "Trailing stop", color.red, style = plot.style_linebr)

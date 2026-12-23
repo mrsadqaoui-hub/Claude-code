@@ -111,6 +111,7 @@ The 08:20 result is 20 trades, lost money in its second half, and the longer 08:
 The hourly method is rough: the same method with a 09:00 open gives only PF 1.09 on Nasdaq.
 Best gold candidate so far: Turtle trend, 60 minutes, long only, PF 1.40, +$105,000, max DD $31,000 per contract, but all of
 the profit came in the second half of a gold bull market.
+Replaying the MT5 bot with realistic fills cut that to PF 1.15 (+$499 per ounce, 247 trades): the edge is very sensitive to cost.
 
 ## Sources
 - https://sozai.app/transcript/matteo-conti-didnt-like-my-video-tested-everything/ , https://sozai.app/transcript/matteo-conti-vwap-strategy-backtested/ , https://sozai.app/transcript/institutional-scalping-strategies-market-makers-secret/

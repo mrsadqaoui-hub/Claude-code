@@ -1,23 +1,33 @@
-# Demo bots for MT5 / XM (US100Cash)
+# Demo bots for MT5 / XM (US100Cash and GOLD)
 
 | Bot | Trades | Attach to |
 |---|---|---|
 | **OvernightBias** (main) | Long or short, 17:00-22:30 server time | US100Cash chart, any timeframe |
 | **OvernightDrift** | Long only, 01:00-11:00 server time | A second US100Cash chart |
+| **GoldTrend** (weak, experimental) | Long only, any hour, holds overnight and weekends | GOLD chart, any timeframe |
 
 ## Quick start (Windows laptop)
 1. Install MT5 from XM and log in once to a **demo** account (hedging). Then close MT5.
-2. Unzip the whole folder and double-click **START-HERE.cmd**. It copies and compiles both bots and backtests them on
-   US100Cash from 2020 to today with a 10,000 USD deposit. It places no live trades and does not log in for you.
+2. Unzip the whole folder and double-click **START-HERE.cmd**. It copies and compiles the three bots and backtests them on
+   US100Cash and GOLD from 2020 to today with a 10,000 USD deposit. It places no live trades and does not log in for you.
 3. Send me **SEND-ME-THIS.zip**, which it makes next to it. It holds the reports and compile logs.
 4. After we have read the report: open MT5, open a US100Cash chart, turn on **Algo Trading**, drag OvernightBias onto it.
    The chart's top-left corner should say `running, waiting for 17:00 server time`.
 
-If the symbol has another name, run in PowerShell: `powershell -ExecutionPolicy Bypass -File setup.ps1 -Symbol NAME`.
+If the symbol has another name, run in PowerShell: `powershell -ExecutionPolicy Bypass -File setup.ps1 -Symbol NAME -GoldSymbol NAME`.
 The backtest uses 1-minute prices. A run that hits the 10% drawdown lock stops trading from there on; the report will show it.
 
 Each has its own ID, so they can run together on a hedging account. The two loss limits in each bot watch the whole account.
 Install and backtest OvernightBias exactly like OvernightDrift below.
+
+## GoldTrend
+On finished 1-hour bars: last close above the 200-bar average, then buy when price reaches the 40-bar high. Stop 2 x ATR(14),
+raised after each close, never lowered. No target. It risks 0.25% a trade (`InpRiskPct`), not 0.5%: in our replay 0.5% hit the 10% loss lock.
+
+Replay of the bot on Yahoo gold futures, Aug 2024-Dec 2026, $0.30 spread, about $0.25 of slippage: 247 trades, 35% wins,
+**PF 1.15**, +4.3% at 0.25% risk, worst drop 6.6%, 2024 negative. Swap of $0.50 a night per ounce cuts PF to 1.12. This is a
+weak result in a strong gold bull market. The broker-side stop works with the laptop off, but it is only raised while MT5 is running.
+Tests: `python3 bot/test/run_gold.py GOLD_HOURLY.json`.
 
 ## OvernightBias
 New York time: range 01:00-09:30; 09:30 open in the top third = longs only, bottom third = shorts only, middle = no trade.

@@ -22,3 +22,5 @@ Run offline in an open-source Pine engine, never in TradingView itself, on Yahoo
 - Overnight bias: 18 of 18 trades identical to our Python version. The daily-range line was fed in, not tested.
 - Gold trend: 228 trades against 222 in Python, 211 at the same time. The gaps come from trades that enter and stop in the
   same hour, where the two assume a different price path. After $3.50 a trade on MGC: +$9,654 (PF 1.35) against +$10,488 (PF 1.40).
+  Those runs fill exactly at the breakout price. With $0.30 spread and about $0.25 of slippage, the MT5 version of the same
+  rules drops to PF 1.15, so expect less than TradingView shows.

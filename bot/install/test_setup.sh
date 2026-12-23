@@ -15,8 +15,9 @@ i="\${1#/config:}"; i="\${i//\"/}"; n=\$(grep -oP '^Report=\K\S+' "\$i"); [ -n "
 X
  chmod +x "$R/XM MT5"/*.exe; }
 run(){ APPDATA="$R/App" "$P" -NoProfile -File "$R/pkg/setup.ps1" < /dev/null > "$W/o" 2>&1; rc=$?; }
-mk; run; ck "installs, compiles, makes both reports" '[ $rc = 0 ] && [ -f "$R/pkg/SEND-ME-THIS.zip" ] && grep -q "2 of 2" $W/o && [ -f "$D/MQL5/Experts/OvernightBias.ex5" ]'
-ck "the zip holds both reports" '[ $(python3 -m zipfile -l "$R/pkg/SEND-ME-THIS.zip" | grep -c "_report.htm") = 2 ]'
+mk; run; ck "installs, compiles, makes all reports" '[ $rc = 0 ] && [ -f "$R/pkg/SEND-ME-THIS.zip" ] && grep -q "3 of 3" $W/o && [ -f "$D/MQL5/Experts/OvernightBias.ex5" ]'
+ck "gold is tested on GOLD, 1 hour" 'grep -q "^Symbol=GOLD" "$R/pkg/results/GoldTrend.ini" && grep -q "^Period=H1" "$R/pkg/results/GoldTrend.ini" && grep -q "^Symbol=US100Cash" "$R/pkg/results/OvernightBias.ini"'
+ck "the zip holds all reports" '[ $(python3 -m zipfile -l "$R/pkg/SEND-ME-THIS.zip" | grep -c "_report.htm") = 3 ]'
 echo mine > "$D/MQL5/Experts/OvernightBias.mq5"; run; ck "an edited copy is backed up" 'grep -qx mine "$D"/MQL5/Experts/*.bak'
 mk; ERRS=2 run; ck "compile errors stop it" '[ $rc = 1 ] && grep -q "did not compile" $W/o'
 mk; NOREP=1 run; ck "no report is not called success" '[ $rc = 1 ] && [ ! -f "$R/pkg/SEND-ME-THIS.zip" ]'

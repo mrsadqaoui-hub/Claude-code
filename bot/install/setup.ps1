@@ -1,7 +1,8 @@
-# Installs, compiles and backtests the two demo bots in MetaTrader 5.
+# Installs, compiles and backtests the three demo bots in MetaTrader 5.
 # It never logs in, never places a trade and never closes a program. Windows PowerShell 5.1 or newer.
 param(
   [string]$Symbol   = 'US100Cash',
+  [string]$GoldSymbol = 'GOLD',
   [string]$From     = '2020.01.01',
   [string]$To       = (Get-Date -Format 'yyyy.MM.dd'),
   [int]   $Deposit  = 10000,
@@ -10,7 +11,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $here = $PSScriptRoot
-$bots = @('OvernightBias', 'OvernightDrift')
+$bots = @('OvernightBias', 'OvernightDrift', 'GoldTrend')
 function Say($t) { Write-Host $t }
 function Stop-Setup($t) { Write-Host ''; Write-Host "STOPPED: $t" -ForegroundColor Yellow; exit 1 }
 
@@ -78,12 +79,14 @@ try {
   $done = 0
   foreach ($b in $bots) {
     $name = "${b}_report"
+    $sym = $Symbol; $period = 'M5'
+    if ($b -eq 'GoldTrend') { $sym = $GoldSymbol; $period = 'H1' }
     $places = @($mt.Data, $mt.Exe) | Select-Object -Unique
     $ini = Join-Path $out "$b.ini"
-    @('[Tester]', "Expert=$b", "Symbol=$Symbol", 'Period=M5', 'Model=1', 'ExecutionMode=0', 'Optimization=0', 'ForwardMode=0',
+    @('[Tester]', "Expert=$b", "Symbol=$sym", "Period=$period", 'Model=1', 'ExecutionMode=0', 'Optimization=0', 'ForwardMode=0',
       "FromDate=$From", "ToDate=$To", "Deposit=$Deposit", "Currency=$Currency", 'Leverage=1:100', 'Visual=0',
       "Report=$name", 'ReplaceReport=1', 'ShutdownTerminal=1') | Set-Content $ini -Encoding Ascii
-    Say "Backtesting $b on $Symbol from $From. MetaTrader opens and closes by itself; the first run downloads prices and can be slow..."
+    Say "Backtesting $b on $sym from $From. MetaTrader opens and closes by itself; the first run downloads prices and can be slow..."
     $start = Get-Date
     $p = Start-Process $terminal -ArgumentList "/config:`"$ini`"" -PassThru
     if (-not $p.WaitForExit($MaxMinutes * 60000)) {
@@ -92,7 +95,7 @@ try {
     $files = @($places | ForEach-Object { Get-ChildItem $_ -File -Filter "$name*" -ErrorAction SilentlyContinue } |
       Where-Object { $_.LastWriteTime -ge $start.AddSeconds(-5) })
     if (@($files | Where-Object { $_.Extension -match '^\.html?$' }).Count -eq 0) {
-      Write-Host "  No report for $b. Open MetaTrader, check you are logged in and that $Symbol is in Market Watch, then run this again." -ForegroundColor Yellow
+      Write-Host "  No report for $b. Open MetaTrader, check you are logged in and that $sym is in Market Watch, then run this again." -ForegroundColor Yellow
       continue
     }
     $files | Copy-Item -Destination $out -Force
